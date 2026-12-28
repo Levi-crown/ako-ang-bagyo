@@ -32,15 +32,13 @@ You need Windows, [Python 3.10 or newer](https://www.python.org/downloads/), and
    git clone https://github.com/Levi-crown/ako-ang-bagyo.git
    ```
 
-2. Optional, for music: put your own copy of the song in the folder and name it `ako-ang-bagyo.mp3`. Without it, the animation plays silently.
-
-3. Open a terminal in the folder and run:
+2. Open a terminal in the folder and run:
 
    ```
    python relapse.py
    ```
 
-The window opens and plays by itself. Close it to exit.
+The window opens and plays by itself, with music. Close it to exit.
 
 | Control | Action |
 | --- | --- |
@@ -49,7 +47,8 @@ The window opens and plays by itself. Close it to exit.
 
 ## Music and lyrics
 
-The song and its lyrics belong to SHEAN, so they are not in this repo. To show lyrics, fill in both `LYRICS` lists:
+The song and its lyrics belong to SHEAN, so the files are not in this repo.
 
-- `relapse.py`, for the terminal: `(start_seconds, "text")`
-- `scene.html`, for the captions: `[startSeconds, endSeconds, 'text']`
+- **Music** plays from [SHEAN's own upload on YouTube](https://www.youtube.com/watch?v=dJRd8dms_rM), in a small player in the corner. This needs internet. Without it, the animation plays silently.
+- **To hide the player**, put your own copy of the song in the folder and name it `ako-ang-bagyo.mp3`.
+- **To show lyrics**, fill in both `LYRICS` lists: `(start_seconds, "text")` in `relapse.py` for the terminal, and `[startSeconds, endSeconds, 'text']` in `scene.html` for the captions.

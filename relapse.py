@@ -43,7 +43,7 @@ stop_event = threading.Event()
 
 
 def silent_track(folder: str) -> Path:
-    """Same length as the song: the animation reads its time from the audio, so it needs a track to play."""
+    """Used when there is no mp3 and YouTube cannot load: the animation reads its time from the audio."""
     path = Path(folder) / "silent.wav"
     with wave.open(str(path), "wb") as f:
         f.setnchannels(1)
@@ -89,7 +89,7 @@ class RelapseHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self) -> None:
-        if self.path in ("/", "/index.html"):
+        if self.path in ("/", "/?yt", "/index.html"):
             self.path = "/scene.html"
 
         # Serve MP3 with proper HTTP 206 byte-range support for instant audio playback.
@@ -271,7 +271,8 @@ def main() -> int:
 
     server = ReusableTCPServer(("127.0.0.1", 0), RelapseHandler)
     port = server.server_address[1]
-    url = f"http://127.0.0.1:{port}/"
+    # No mp3: the page plays the song from the artist's YouTube upload instead.
+    url = f"http://127.0.0.1:{port}/" + ("" if AUDIO_FILE.is_file() else "?yt")
 
     server_thread = threading.Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
