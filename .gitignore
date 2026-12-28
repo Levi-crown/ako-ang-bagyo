@@ -1,2 +1,3 @@
 # The song belongs to the artist: keep it local
 *.mp3
+__pycache__/

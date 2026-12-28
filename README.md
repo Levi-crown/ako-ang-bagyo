@@ -19,21 +19,37 @@
 
 ## About
 
-Everything is in one file, [`index.html`](index.html): plain JavaScript and Canvas 2D, with no libraries, images, or build step.
+- **`relapse.py`** starts the show. It serves the files on your own computer, opens the animation in its own centered window, and shows the lyrics in the terminal in time with the song. It uses only Python's standard library.
+- **`scene.html`** is the animation itself: plain JavaScript and Canvas 2D, with no libraries or image files. Rain, wind, lightning, a tornado, and a house that breaks apart are all drawn in code, and the stickman's arms and legs are posed with two-bone inverse kinematics.
 
-- 11 scenes timed to the song, from the intro to the outro
-- Stickman arms and legs posed with two-bone inverse kinematics
-- Rain, wind, lightning, a tornado, and a house that breaks apart, all drawn in code
-- A camera that pans and zooms with each scene
-- A timeline, chapter buttons, volume, and fullscreen
+## How to run
 
-## Run it
+You need Windows, [Python 3.10 or newer](https://www.python.org/downloads/), and Google Chrome or Microsoft Edge. There is nothing to install with pip.
 
-Download the repo and open `index.html` in a browser. Click the scene or press Space to play or pause.
+1. Download the code. Click **Code**, then **Download ZIP**, and extract it. Or use Git:
+
+   ```
+   git clone https://github.com/Levi-crown/ako-ang-bagyo.git
+   ```
+
+2. Optional, for music: put your own copy of the song in the folder and name it `ako-ang-bagyo.mp3`. Without it, the animation plays silently.
+
+3. Open a terminal in the folder and run:
+
+   ```
+   python relapse.py
+   ```
+
+The window opens and plays by itself. Close it to exit.
+
+| Control | Action |
+| --- | --- |
+| Space | Play or pause |
+| F or double-click | Fullscreen |
 
 ## Music and lyrics
 
-The song and its lyrics belong to SHEAN, so they are not in this repo. The animation plays silently without them.
+The song and its lyrics belong to SHEAN, so they are not in this repo. To show lyrics, fill in both `LYRICS` lists:
 
-- **Music:** put your own copy beside `index.html` and name it `ako-ang-bagyo.mp3`.
-- **Captions:** add lines to `LYRICS` in `index.html`, as `[startSeconds, endSeconds, 'text']`.
+- `relapse.py`, for the terminal: `(start_seconds, "text")`
+- `scene.html`, for the captions: `[startSeconds, endSeconds, 'text']`

@@ -3,396 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ako Ang Bagyo — SHEAN | Cinematic Stickman Short</title>
+    <title>relapse code — Ako Ang Bagyo (SHEAN)</title>
     <style>
-      :root {
-        --bg: #0a0d11;
-        --panel: #11161d;
-        --panel-2: #18202a;
-        --border: #242e3b;
-        --text: #e6ebf0;
-        --muted: #8694a5;
-      }
-
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html,
-      body {
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
         height: 100%;
-        background: var(--bg);
-        color: var(--text);
+        background: #05070a;
+        overflow: hidden;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        overflow-x: hidden;
       }
-
       body {
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 100dvh;
-        padding: 12px;
       }
-
-      .shell {
-        width: 100%;
-        max-width: 1140px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding: 8px 14px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--panel);
-      }
-
-      .title-group h1 {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--text);
-      }
-
-      .title-group p {
-        font-size: 11.5px;
-        color: var(--muted);
-      }
-
-      .scene-badge {
-        font-family: ui-monospace, Consolas, monospace;
-        font-size: 11px;
-        color: var(--muted);
-        border: 1px solid var(--border);
-        background: var(--panel-2);
-        padding: 4px 10px;
-        border-radius: 6px;
-        white-space: nowrap;
-      }
-
       .stage-wrap {
         position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        border-radius: 10px;
+        width: 100vw;
+        height: 100vh;
+        background: #05070a;
         overflow: hidden;
-        border: 1px solid var(--border);
-        background: #080b0f;
-        box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
-        cursor: pointer;
         user-select: none;
+        cursor: none;
       }
-
+      .stage-wrap:hover { cursor: default; }
       canvas {
         display: block;
         width: 100%;
         height: 100%;
       }
-
       .lyric-bar {
         position: absolute;
         left: 24px;
         right: 24px;
-        bottom: 34px;
+        bottom: 6.5%;
         display: flex;
         justify-content: center;
         text-align: center;
         pointer-events: none;
-        transition: opacity 0.25s ease;
       }
-
-      .lyric-bar.hidden {
-        opacity: 0;
-      }
-
       .lyric-line {
         display: inline-block;
         padding: 5px 16px;
         border-radius: 4px;
-        background: rgba(6, 9, 13, 0.65);
-        font-size: clamp(13px, 1.85vw, 18.5px);
+        background: rgba(5, 7, 10, 0.62);
+        font-size: clamp(14px, 1.9vw, 22px);
         font-weight: 500;
         letter-spacing: 0.015em;
         color: #f3f6fa;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
         transition: opacity 0.22s ease, transform 0.22s ease;
       }
-
       .lyric-line.empty {
         opacity: 0;
         transform: translateY(4px);
       }
-
-      .controls {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 10px 14px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--panel);
-      }
-
-      .transport {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      button.ctrl-btn {
-        appearance: none;
-        border: 1px solid var(--border);
-        background: var(--panel-2);
-        color: var(--text);
-        font-size: 12px;
-        font-weight: 500;
-        padding: 6px 12px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: background 0.15s ease, border-color 0.15s ease;
-      }
-
-      button.ctrl-btn:hover {
-        border-color: #4b5d73;
-        background: #222c38;
-      }
-
-      button.ctrl-btn.primary {
-        min-width: 78px;
-        background: #24303e;
-        border-color: #4b5d73;
-      }
-
-      .time {
-        font-family: ui-monospace, Consolas, monospace;
-        font-size: 12px;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
-        min-width: 90px;
-      }
-
-      .scrubber {
-        flex: 1;
-        min-width: 140px;
-        accent-color: #94a3b8;
-        cursor: pointer;
-        height: 5px;
-      }
-
-      .vol-wrap {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-family: ui-monospace, Consolas, monospace;
-        font-size: 11px;
-        color: var(--muted);
-      }
-
-      .vol-wrap input {
-        width: 72px;
-        accent-color: #94a3b8;
-        cursor: pointer;
-      }
-
-      .chapters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-      }
-
-      .chapter-btn {
-        appearance: none;
-        border: 1px solid var(--border);
-        background: #0e1319;
-        color: var(--muted);
-        font-size: 11px;
-        padding: 4px 9px;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-
-      .chapter-btn:hover {
-        color: var(--text);
-        border-color: #4b5d73;
-      }
-
-      .chapter-btn.active {
-        color: #f8fafc;
-        border-color: #64748b;
-        background: #202a36;
-      }
-
-      /* Embed mode (?embed=1): bare stage only, driven by the portfolio's music player. */
-      html.embed,
-      html.embed body {
-        background: transparent;
-      }
-      html.embed body {
-        padding: 0;
-        min-height: 0;
-        display: block;
-      }
-      html.embed .shell {
-        max-width: none;
-        height: 100%;
-        gap: 0;
-      }
-      html.embed .topbar,
-      html.embed .controls {
-        display: none;
-      }
-      html.embed .stage-wrap {
-        height: 100%;
-        aspect-ratio: auto;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-        cursor: default;
-      }
-      /* Canvas is sized by script to cover the screen; centred so the camera focus stays in view. */
-      html.embed canvas {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-      }
-      html.embed .lyric-bar {
-        left: 12px;
-        right: 12px;
-        /* clear of the music player in the bottom-right corner */
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
-      }
-      html.embed .lyric-line {
-        font-size: clamp(14px, 2.2vw, 22px);
-      }
-      #backdrop {
-        display: none;
-      }
-      /* Phone (portrait) version: scene band in the middle, blurred copy of the scene filling the screen,
-         big lyrics under the scene. Positions of #stage and .lyric-bar are set by script. */
-      html.embed.portrait #backdrop {
-        display: block;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        transform: none;
-      }
-      html.embed.portrait .lyric-bar {
-        left: 20px;
-        right: 20px;
-      }
-      html.embed.portrait .lyric-line {
-        font-size: 19px;
-        line-height: 1.45;
-        padding: 6px 14px;
-      }
     </style>
-    <script>
-      if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')
-    </script>
   </head>
   <body>
-    <div class="shell">
-      <div class="topbar">
-        <div class="title-group">
-          <h1>Ako Ang Bagyo — SHEAN</h1>
-          <p>Cinematic Stickman Short · 2-Bone IK &amp; Realistic Typhoon Preview</p>
-        </div>
-        <span id="sceneBadge" class="scene-badge">01 · INTRO</span>
-      </div>
-
-      <div id="stageWrap" class="stage-wrap" title="Click to Play / Pause · Double-click for Fullscreen">
-        <canvas id="backdrop" aria-hidden="true"></canvas>
-        <canvas id="stage"></canvas>
-        <div id="lyricBar" class="lyric-bar">
-          <span id="lyricLine" class="lyric-line empty"></span>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="transport">
-          <button id="playBtn" type="button" class="ctrl-btn primary">Play</button>
-          <span id="timeLabel" class="time">0:00 / 4:33</span>
-          <input id="scrubber" class="scrubber" type="range" min="0" max="273.24" step="0.05" value="0" />
-          <div class="vol-wrap">
-            <span>VOL</span>
-            <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.7" />
-          </div>
-          <button id="lyricsBtn" type="button" class="ctrl-btn">Lyrics: ON</button>
-          <button id="fsBtn" type="button" class="ctrl-btn">Fullscreen</button>
-        </div>
-        <div id="chapters" class="chapters"></div>
+    <div id="stageWrap" class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div id="lyricBar" class="lyric-bar">
+        <span id="lyricLine" class="lyric-line empty"></span>
       </div>
     </div>
 
-    <!-- src is set by script only for the standalone page, so embed mode never downloads a second copy -->
-    <audio id="audio" preload="auto" playsinline loop></audio>
+    <audio id="audio" src="./ako-ang-bagyo.mp3" preload="auto" playsinline autoplay></audio>
 
     <script>
       (() => {
         const canvas = document.getElementById('stage')
         const ctx = canvas.getContext('2d')
         const stageWrap = document.getElementById('stageWrap')
-        // Embed mode: the portfolio's own <audio> is the clock, so every frame reads the exact music time.
-        const EMBED = document.documentElement.classList.contains('embed')
-        let parentAudio = null
-        try {
-          parentAudio = EMBED ? window.parent.document.querySelector('audio[data-stickman-clock]') : null
-        } catch {
-          parentAudio = null
-        }
-        // Narrowest stage the scene is composed for before switching to crop (tuned by eye on phones).
-        const EMBED_MIN_ASPECT = 1.25
-        const audio = parentAudio || document.getElementById('audio')
-        if (!parentAudio) {
-          // The song is not in this repo. Without the mp3, a silent track of the same length keeps the clock running.
-          audio.addEventListener('error', () => (audio.src = silentTrack(273.24)), { once: true })
-          audio.src = 'ako-ang-bagyo.mp3'
-        }
-
-        function silentTrack(seconds) {
-          const rate = 8000
-          const size = Math.round(seconds * rate)
-          const wav = new DataView(new ArrayBuffer(44 + size))
-          const text = (at, str) => [...str].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)))
-          text(0, 'RIFF')
-          wav.setUint32(4, 36 + size, true)
-          text(8, 'WAVEfmt ')
-          wav.setUint32(16, 16, true)
-          wav.setUint16(20, 1, true) // PCM
-          wav.setUint16(22, 1, true) // mono
-          wav.setUint32(24, rate, true)
-          wav.setUint32(28, rate, true)
-          wav.setUint16(32, 1, true)
-          wav.setUint16(34, 8, true)
-          text(36, 'data')
-          wav.setUint32(40, size, true)
-          new Uint8Array(wav.buffer, 44).fill(128) // 8-bit silence
-          return URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }))
-        }
-        const playBtn = document.getElementById('playBtn')
-        const timeLabel = document.getElementById('timeLabel')
-        const scrubber = document.getElementById('scrubber')
-        const volSlider = document.getElementById('volSlider')
-        const lyricsBtn = document.getElementById('lyricsBtn')
-        const fsBtn = document.getElementById('fsBtn')
-        const sceneBadge = document.getElementById('sceneBadge')
-        const lyricBar = document.getElementById('lyricBar')
+        const audio = document.getElementById('audio')
         const lyricLine = document.getElementById('lyricLine')
-        const chaptersEl = document.getElementById('chapters')
 
         const TOTAL_DUR = 273.24
 
@@ -412,23 +97,6 @@
 
         // Captions as [startSeconds, endSeconds, 'text']. Empty here because the song's lyrics belong to the artist.
         const LYRICS = []
-
-        const chapterButtons = CHAPTERS.map((ch) => {
-          const btn = document.createElement('button')
-          btn.type = 'button'
-          btn.className = 'chapter-btn'
-          btn.textContent = ch.label
-          btn.addEventListener('click', () => {
-            demoClock = ch.time
-            audio.currentTime = ch.time
-            if (audio.paused) {
-              initAnalyserIfSafe()
-              void audio.play().catch(() => {})
-            }
-          })
-          chaptersEl.appendChild(btn)
-          return btn
-        })
 
         // Math helpers
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -629,71 +297,11 @@
         let W = 1280
         let H = 720
         let DPR = 1
-        // Visible width in stage px (less than W when embed mode crops a portrait screen).
-        let VW = 0
-        // Phone version: a tiny copy of each frame, stretched over the screen, gives a cheap blurred backdrop.
-        let PORTRAIT = false
-        const BACKDROP_W = 36
-        const backdrop = document.getElementById('backdrop')
-        const bctx = backdrop.getContext('2d', { alpha: false })
-        function drawBackdrop() {
-          const sw = canvas.width
-          const sh = canvas.height
-          const bw = backdrop.width
-          const bh = backdrop.height
-          const scale = Math.max(bw / sw, bh / sh)
-          bctx.drawImage(canvas, (bw - sw * scale) / 2, (bh - sh * scale) / 2, sw * scale, sh * scale)
-          bctx.fillStyle = 'rgba(4, 6, 10, 0.5)'
-          bctx.fillRect(0, 0, bw, bh)
-        }
         function resize() {
           const rect = stageWrap.getBoundingClientRect()
           DPR = Math.min(window.devicePixelRatio || 1, 2)
-          PORTRAIT = EMBED && rect.width < rect.height
-          document.documentElement.classList.toggle('portrait', PORTRAIT)
-          if (PORTRAIT) {
-            // Phone version: a full-width scene band (aspect EMBED_MIN_ASPECT, the 16:9 scene cropped around
-            // the camera focus), placed a little above centre with the lyrics underneath.
-            const vw = Math.max(1, rect.width)
-            const vh = Math.max(1, rect.height)
-            H = Math.max(180, Math.round(vw / EMBED_MIN_ASPECT))
-            W = Math.round((H * 16) / 9)
-            const top = Math.round((vh - H) * 0.4)
-            canvas.style.width = `${W}px`
-            canvas.style.height = `${H}px`
-            canvas.style.top = `${top}px`
-            canvas.style.transform = 'translateX(-50%)'
-            lyricBar.style.top = `${top + H + 18}px`
-            lyricBar.style.bottom = 'auto'
-            VW = Math.min(W, Math.round(vw))
-            backdrop.width = BACKDROP_W
-            backdrop.height = Math.max(1, Math.round((BACKDROP_W * vh) / vw))
-          } else if (EMBED) {
-            canvas.style.top = ''
-            canvas.style.transform = ''
-            lyricBar.style.top = ''
-            lyricBar.style.bottom = ''
-            // Full screen: landscape screens are used as-is; narrower ones are covered and cropped around the
-            // centre, where the camera keeps the action.
-            const vw = Math.max(1, rect.width)
-            const vh = Math.max(1, rect.height)
-            const aspect = Math.max(vw / vh, EMBED_MIN_ASPECT)
-            let w = vw
-            let h = vw / aspect
-            if (h < vh) {
-              h = vh
-              w = vh * aspect
-            }
-            W = Math.max(320, Math.round(w))
-            H = Math.max(180, Math.round(h))
-            canvas.style.width = `${W}px`
-            canvas.style.height = `${H}px`
-            VW = Math.min(W, Math.round(vw))
-          } else {
-            W = Math.max(320, Math.round(rect.width))
-            H = Math.max(180, Math.round(rect.height))
-            VW = W
-          }
+          W = Math.max(320, Math.round(rect.width))
+          H = Math.max(180, Math.round(rect.height))
           canvas.width = Math.round(W * DPR)
           canvas.height = Math.round(H * DPR)
           ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
@@ -704,8 +312,7 @@
         let analyser = null
         let freqData = null
         function initAnalyserIfSafe() {
-          // Never hook the portfolio's audio into this frame's AudioContext: it would reroute (and could silence) the music.
-          if (analyser || EMBED || location.protocol === 'file:') return
+          if (analyser || location.protocol === 'file:') return
           try {
             const AC = window.AudioContext || window.webkitAudioContext
             if (!AC) return
@@ -2151,12 +1758,6 @@
         const smoothCam = { zoom: 1.07, fx: 0.45, fy: 0.54 }
 
         function render(now) {
-          // Hidden while the music is stopped: skip drawing to save CPU, resume on the next frame after play.
-          if (EMBED && audio.paused) {
-            lastRenderNow = now
-            requestAnimationFrame(render)
-            return
-          }
           const dt = clamp((now - lastRenderNow) / 1000, 0.001, 0.05)
           lastRenderNow = now
           const t = audio.paused ? demoClock : audio.currentTime
@@ -2414,18 +2015,14 @@
             const titleA = smooth(2.0, 4.5, t) * (1 - smooth(18.0, 22.5, t))
             if (titleA > 0.01) {
               ctx.save()
-              // Embed: draw the title in screen space, centred and sized to the visible width, so a cropped
-              // portrait screen never cuts it off.
-              if (EMBED) ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
-              const titleW = EMBED ? VW : W
               ctx.globalAlpha = titleA
               ctx.textAlign = 'center'
-              ctx.font = `700 ${Math.round(clamp(titleW * (EMBED ? 0.075 : 0.044), 24, 54))}px Georgia, 'Times New Roman', serif`
+              ctx.font = `700 ${Math.round(clamp(W * 0.044, 24, 54))}px Georgia, 'Times New Roman', serif`
               ctx.fillStyle = '#edf2f7'
               ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
               ctx.shadowBlur = 16
               ctx.fillText('AKO ANG BAGYO', W * 0.5, H * 0.27)
-              ctx.font = `500 ${Math.round(clamp(titleW * 0.013, 11, 15))}px -apple-system, BlinkMacSystemFont, sans-serif`
+              ctx.font = `500 ${Math.round(clamp(W * 0.013, 11, 15))}px -apple-system, BlinkMacSystemFont, sans-serif`
               ctx.fillStyle = '#b4c2d0'
               ctx.fillText('S H E A N', W * 0.5, H * 0.27 + 28)
               ctx.restore()
@@ -3228,22 +2825,7 @@
           ctx.fillRect(0, 0, W, barH)
           ctx.fillRect(0, H - barH, W, barH)
 
-          // Update HUD
-          const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : TOTAL_DUR
-          scrubber.max = String(dur)
-          if (!isScrubbing) scrubber.value = String(t)
-          timeLabel.textContent = `${fmtTime(t)} / ${fmtTime(dur)}`
-
-          let curChapter = 0
-          for (let i = CHAPTERS.length - 1; i >= 0; i--) {
-            if (t >= CHAPTERS[i].time) {
-              curChapter = i
-              break
-            }
-          }
-          sceneBadge.textContent = CHAPTERS[curChapter].badge
-          chapterButtons.forEach((btn, idx) => btn.classList.toggle('active', idx === curChapter))
-
+          // Update synchronized lyrics only (pure video view)
           let currentText = ''
           for (let i = 0; i < LYRICS.length; i++) {
             const [s, e, txt] = LYRICS[i]
@@ -3259,90 +2841,49 @@
             lyricLine.classList.add('empty')
           }
 
-          if (PORTRAIT) drawBackdrop()
           requestAnimationFrame(render)
         }
 
-        // Read by render(), so it must exist before the embed early return.
-        let isScrubbing = false
-
-        // Embed mode: the portfolio controls play/pause/volume, so skip this page's transport and autoplay.
-        if (EMBED) {
-          requestAnimationFrame(render)
-          return
-        }
-
-        // Transport controls
-        audio.volume = Number(volSlider.value)
-
-        function updatePlayBtn() {
-          playBtn.textContent = audio.paused ? 'Play' : 'Pause'
-        }
-
-        function togglePlay() {
-          initAnalyserIfSafe()
-          if (audio.paused) {
-            void audio.play().catch(() => {})
-          } else {
-            audio.pause()
+        // Pure video playback: auto-play immediately + ping Python terminal for synced lyrics
+        audio.volume = 0.78
+        let startedPinged = false
+        audio.addEventListener('play', () => {
+          if (!startedPinged) {
+            startedPinged = true
+            fetch('/_started', { method: 'POST' }).catch(() => {})
           }
-        }
+        })
+        audio.addEventListener('ended', () => {
+          fetch('/_ended', { method: 'POST' }).catch(() => {})
+        })
 
-        playBtn.addEventListener('click', togglePlay)
-        stageWrap.addEventListener('click', togglePlay)
+        // Keyboard shortcuts only (zero visible buttons): Space = Pause/Play, F / Double-click = Fullscreen, Esc = Close
+        const togglePlay = () => {
+          initAnalyserIfSafe()
+          if (audio.paused) void audio.play().catch(() => {})
+          else audio.pause()
+        }
         stageWrap.addEventListener('dblclick', () => {
           if (document.fullscreenElement) document.exitFullscreen()
           else stageWrap.requestFullscreen?.()
         })
-
-        audio.addEventListener('play', updatePlayBtn)
-        audio.addEventListener('pause', updatePlayBtn)
-
-        scrubber.addEventListener('input', () => {
-          isScrubbing = true
-          const next = Number(scrubber.value)
-          demoClock = next
-          audio.currentTime = next
-        })
-        scrubber.addEventListener('change', () => {
-          isScrubbing = false
-        })
-
-        volSlider.addEventListener('input', () => {
-          audio.volume = Number(volSlider.value)
-        })
-
-        let showLyrics = true
-        lyricsBtn.addEventListener('click', () => {
-          showLyrics = !showLyrics
-          lyricBar.classList.toggle('hidden', !showLyrics)
-          lyricsBtn.textContent = showLyrics ? 'Lyrics: ON' : 'Lyrics: OFF'
-        })
-
-        fsBtn.addEventListener('click', () => {
-          if (document.fullscreenElement) document.exitFullscreen()
-          else stageWrap.requestFullscreen?.()
-        })
-
         window.addEventListener('keydown', (e) => {
-          if (e.code === 'Space' && e.target === document.body) {
+          if (e.code === 'Space') {
             e.preventDefault()
             togglePlay()
+          } else if (e.key === 'f' || e.key === 'F') {
+            if (document.fullscreenElement) document.exitFullscreen()
+            else stageWrap.requestFullscreen?.()
+          } else if (e.key === 'Escape' && !document.fullscreenElement) {
+            window.close()
           }
         })
 
-        const detachUnlock = () => {
-          window.removeEventListener('pointerdown', unlock, true)
-          window.removeEventListener('keydown', unlock, true)
-        }
-        const unlock = (e) => {
-          if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('button, input, #stageWrap')) {
-            detachUnlock()
-            return
-          }
+        const unlock = () => {
           initAnalyserIfSafe()
           void audio.play().catch(() => {})
-          detachUnlock()
+          window.removeEventListener('pointerdown', unlock, true)
+          window.removeEventListener('keydown', unlock, true)
         }
         audio.play().catch(() => {
           window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
