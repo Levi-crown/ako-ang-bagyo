@@ -1,0 +1,3356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ako Ang Bagyo — SHEAN | Cinematic Stickman Short</title>
+    <style>
+      :root {
+        --bg: #0a0d11;
+        --panel: #11161d;
+        --panel-2: #18202a;
+        --border: #242e3b;
+        --text: #e6ebf0;
+        --muted: #8694a5;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        overflow-x: hidden;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100dvh;
+        padding: 12px;
+      }
+
+      .shell {
+        width: 100%;
+        max-width: 1140px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+      }
+
+      .title-group h1 {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .title-group p {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .scene-badge {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+
+      .stage-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: #080b0f;
+        box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .lyric-bar {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        bottom: 34px;
+        display: flex;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+
+      .lyric-bar.hidden {
+        opacity: 0;
+      }
+
+      .lyric-line {
+        display: inline-block;
+        padding: 5px 16px;
+        border-radius: 4px;
+        background: rgba(6, 9, 13, 0.65);
+        font-size: clamp(13px, 1.85vw, 18.5px);
+        font-weight: 500;
+        letter-spacing: 0.015em;
+        color: #f3f6fa;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+
+      .lyric-line.empty {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+      }
+
+      .transport {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button.ctrl-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      button.ctrl-btn:hover {
+        border-color: #4b5d73;
+        background: #222c38;
+      }
+
+      button.ctrl-btn.primary {
+        min-width: 78px;
+        background: #24303e;
+        border-color: #4b5d73;
+      }
+
+      .time {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        min-width: 90px;
+      }
+
+      .scrubber {
+        flex: 1;
+        min-width: 140px;
+        accent-color: #94a3b8;
+        cursor: pointer;
+        height: 5px;
+      }
+
+      .vol-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .vol-wrap input {
+        width: 72px;
+        accent-color: #94a3b8;
+        cursor: pointer;
+      }
+
+      .chapters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .chapter-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: #0e1319;
+        color: var(--muted);
+        font-size: 11px;
+        padding: 4px 9px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .chapter-btn:hover {
+        color: var(--text);
+        border-color: #4b5d73;
+      }
+
+      .chapter-btn.active {
+        color: #f8fafc;
+        border-color: #64748b;
+        background: #202a36;
+      }
+
+      /* Embed mode (?embed=1): bare stage only, driven by the portfolio's music player. */
+      html.embed,
+      html.embed body {
+        background: transparent;
+      }
+      html.embed body {
+        padding: 0;
+        min-height: 0;
+        display: block;
+      }
+      html.embed .shell {
+        max-width: none;
+        height: 100%;
+        gap: 0;
+      }
+      html.embed .topbar,
+      html.embed .controls {
+        display: none;
+      }
+      html.embed .stage-wrap {
+        height: 100%;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        cursor: default;
+      }
+      /* Canvas is sized by script to cover the screen; centred so the camera focus stays in view. */
+      html.embed canvas {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+      html.embed .lyric-bar {
+        left: 12px;
+        right: 12px;
+        /* clear of the music player in the bottom-right corner */
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+      }
+      html.embed .lyric-line {
+        font-size: clamp(14px, 2.2vw, 22px);
+      }
+      #backdrop {
+        display: none;
+      }
+      /* Phone (portrait) version: scene band in the middle, blurred copy of the scene filling the screen,
+         big lyrics under the scene. Positions of #stage and .lyric-bar are set by script. */
+      html.embed.portrait #backdrop {
+        display: block;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        transform: none;
+      }
+      html.embed.portrait .lyric-bar {
+        left: 20px;
+        right: 20px;
+      }
+      html.embed.portrait .lyric-line {
+        font-size: 19px;
+        line-height: 1.45;
+        padding: 6px 14px;
+      }
+    </style>
+    <script>
+      if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div class="title-group">
+          <h1>Ako Ang Bagyo — SHEAN</h1>
+          <p>Cinematic Stickman Short · 2-Bone IK &amp; Realistic Typhoon Preview</p>
+        </div>
+        <span id="sceneBadge" class="scene-badge">01 · INTRO</span>
+      </div>
+
+      <div id="stageWrap" class="stage-wrap" title="Click to Play / Pause · Double-click for Fullscreen">
+        <canvas id="backdrop" aria-hidden="true"></canvas>
+        <canvas id="stage"></canvas>
+        <div id="lyricBar" class="lyric-bar">
+          <span id="lyricLine" class="lyric-line empty"></span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="transport">
+          <button id="playBtn" type="button" class="ctrl-btn primary">Play</button>
+          <span id="timeLabel" class="time">0:00 / 4:33</span>
+          <input id="scrubber" class="scrubber" type="range" min="0" max="273.24" step="0.05" value="0" />
+          <div class="vol-wrap">
+            <span>VOL</span>
+            <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.7" />
+          </div>
+          <button id="lyricsBtn" type="button" class="ctrl-btn">Lyrics: ON</button>
+          <button id="fsBtn" type="button" class="ctrl-btn">Fullscreen</button>
+        </div>
+        <div id="chapters" class="chapters"></div>
+      </div>
+    </div>
+
+    <!-- src is set by script only for the standalone page, so embed mode never downloads a second copy -->
+    <audio id="audio" preload="auto" playsinline loop></audio>
+
+    <script>
+      (() => {
+        const canvas = document.getElementById('stage')
+        const ctx = canvas.getContext('2d')
+        const stageWrap = document.getElementById('stageWrap')
+        // Embed mode: the portfolio's own <audio> is the clock, so every frame reads the exact music time.
+        const EMBED = document.documentElement.classList.contains('embed')
+        let parentAudio = null
+        try {
+          parentAudio = EMBED ? window.parent.document.querySelector('audio[data-stickman-clock]') : null
+        } catch {
+          parentAudio = null
+        }
+        // Narrowest stage the scene is composed for before switching to crop (tuned by eye on phones).
+        const EMBED_MIN_ASPECT = 1.25
+        const audio = parentAudio || document.getElementById('audio')
+        if (!parentAudio) {
+          // The song is not in this repo. Without the mp3, a silent track of the same length keeps the clock running.
+          audio.addEventListener('error', () => (audio.src = silentTrack(273.24)), { once: true })
+          audio.src = 'ako-ang-bagyo.mp3'
+        }
+
+        function silentTrack(seconds) {
+          const rate = 8000
+          const size = Math.round(seconds * rate)
+          const wav = new DataView(new ArrayBuffer(44 + size))
+          const text = (at, str) => [...str].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)))
+          text(0, 'RIFF')
+          wav.setUint32(4, 36 + size, true)
+          text(8, 'WAVEfmt ')
+          wav.setUint32(16, 16, true)
+          wav.setUint16(20, 1, true) // PCM
+          wav.setUint16(22, 1, true) // mono
+          wav.setUint32(24, rate, true)
+          wav.setUint32(28, rate, true)
+          wav.setUint16(32, 1, true)
+          wav.setUint16(34, 8, true)
+          text(36, 'data')
+          wav.setUint32(40, size, true)
+          new Uint8Array(wav.buffer, 44).fill(128) // 8-bit silence
+          return URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }))
+        }
+        const playBtn = document.getElementById('playBtn')
+        const timeLabel = document.getElementById('timeLabel')
+        const scrubber = document.getElementById('scrubber')
+        const volSlider = document.getElementById('volSlider')
+        const lyricsBtn = document.getElementById('lyricsBtn')
+        const fsBtn = document.getElementById('fsBtn')
+        const sceneBadge = document.getElementById('sceneBadge')
+        const lyricBar = document.getElementById('lyricBar')
+        const lyricLine = document.getElementById('lyricLine')
+        const chaptersEl = document.getElementById('chapters')
+
+        const TOTAL_DUR = 273.24
+
+        const CHAPTERS = [
+          { id: 'intro', label: 'Intro', time: 0, badge: '01 · INTRO' },
+          { id: 'v1a', label: 'Verse 1 (Pinaikot)', time: 26, badge: '02 · VERSE 1 — PINAIKUTAN MO KO' },
+          { id: 'v1b', label: 'Verse 1 (Luha)', time: 37.5, badge: '03 · VERSE 1 — MGA LUHA' },
+          { id: 'pre1', label: 'Pre-Chorus 1', time: 50.5, badge: '04 · PRE-CHORUS — BUO NG BAGYO' },
+          { id: 'ch1', label: 'Chorus 1 (Yero)', time: 59.5, badge: '05 · CHORUS 1 — TATANGAYIN BAWAT YERO' },
+          { id: 'v2', label: 'Verse 2 (Litrato)', time: 89.2, badge: '06 · VERSE 2 — LITRATO AT PAG-ASA' },
+          { id: 'pre2', label: 'Pre-Chorus 2', time: 115.5, badge: '07 · PRE-CHORUS — AKO ANG BAGYO' },
+          { id: 'ch2', label: 'Chorus 2 (Pader)', time: 125.5, badge: '08 · CHORUS 2 — GIGIBAIN MGA PADER' },
+          { id: 'eye', label: 'Eye of Storm', time: 176, badge: '09 · MATA NG BAGYO' },
+          { id: 'bridge', label: 'Bridge', time: 186, badge: '10 · BRIDGE — MAG-ISA SA ULAN' },
+          { id: 'outro', label: 'Outro (Matunaw)', time: 233.5, badge: '11 · OUTRO — KAHIT PA MATUNAW' },
+        ]
+
+        // Captions as [startSeconds, endSeconds, 'text']. Empty here because the song's lyrics belong to the artist.
+        const LYRICS = []
+
+        const chapterButtons = CHAPTERS.map((ch) => {
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.className = 'chapter-btn'
+          btn.textContent = ch.label
+          btn.addEventListener('click', () => {
+            demoClock = ch.time
+            audio.currentTime = ch.time
+            if (audio.paused) {
+              initAnalyserIfSafe()
+              void audio.play().catch(() => {})
+            }
+          })
+          chaptersEl.appendChild(btn)
+          return btn
+        })
+
+        // Math helpers
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+        const lerp = (a, b, t) => a + (b - a) * t
+        const smooth = (a, b, x) => {
+          const t = clamp((x - a) / (b - a), 0, 1)
+          return t * t * (3 - 2 * t)
+        }
+        const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3)
+        const easeInOut = (t) => {
+          t = clamp(t, 0, 1)
+          return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+        }
+        const fmtTime = (s) => {
+          const m = Math.floor(s / 60)
+          const sec = Math.floor(s % 60)
+          return `${m}:${sec < 10 ? '0' : ''}${sec}`
+        }
+
+        function mulberry32(seed) {
+          let a = seed >>> 0
+          return () => {
+            a |= 0
+            a = (a + 0x6d2b79f5) | 0
+            let t = Math.imul(a ^ (a >>> 15), 1 | a)
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+          }
+        }
+
+        // Exact 2-bone analytical Inverse Kinematics solver!
+        // Ensures hands clasp pixel-accurately, arms wrap organically around backs, and feet plant firmly on ground.
+        function solveIK(sx, sy, tx, ty, l1, l2, bendDir) {
+          const dx = tx - sx
+          const dy = ty - sy
+          const rawD = Math.hypot(dx, dy) || 0.0001
+          const maxD = (l1 + l2) * 0.992
+          const minD = Math.abs(l1 - l2) + 0.001
+          const d = clamp(rawD, minD, maxD)
+          const baseAng = Math.atan2(dy, dx)
+          const cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)
+          const a = Math.acos(cosA)
+          const jAng = baseAng + bendDir * a
+          const jx = sx + Math.cos(jAng) * l1
+          const jy = sy + Math.sin(jAng) * l1
+          const ex = rawD > maxD ? sx + (dx / rawD) * maxD : tx
+          const ey = rawD > maxD ? sy + (dy / rawD) * maxD : ty
+          return { jx, jy, ex, ey }
+        }
+
+        const rng = mulberry32(880319)
+
+        // Pre-seeded realistic weather & world data
+        const RAIN = Array.from({ length: 480 }, () => ({
+          x: rng(),
+          y: rng(),
+          len: 0.015 + rng() * 0.046,
+          speed: 0.85 + rng() * 1.35,
+          depth: rng(),
+        }))
+
+        const CLOUDS = Array.from({ length: 30 }, (_, i) => ({
+          x: i / 30 + rng() * 0.06,
+          y: 0.01 + rng() * 0.25,
+          rx: 0.1 + rng() * 0.16,
+          ry: 0.036 + rng() * 0.056,
+          speed: 0.005 + rng() * 0.016,
+          phase: rng() * Math.PI * 2,
+          shade: rng(),
+        }))
+
+        const MIST_BANDS = Array.from({ length: 24 }, (_, i) => ({
+          x: i / 24 + rng() * 0.08,
+          y: 0.64 + rng() * 0.16,
+          rx: 0.11 + rng() * 0.16,
+          ry: 0.025 + rng() * 0.045,
+          speed: 0.04 + rng() * 0.06,
+        }))
+
+        const GROUND_SPRAY = Array.from({ length: 18 }, (_, i) => ({
+          x: i / 18 + rng() * 0.07,
+          rx: 0.08 + rng() * 0.12,
+          ry: 0.014 + rng() * 0.022,
+          speed: 0.14 + rng() * 0.18,
+        }))
+
+        const TORNADO_DEBRIS = Array.from({ length: 105 }, () => ({
+          h: rng(),
+          angle: rng() * Math.PI * 2,
+          radial: 0.72 + rng() * 0.96,
+          speed: 2.9 + rng() * 4.5,
+          climb: 0.09 + rng() * 0.19,
+          w: 2.0 + rng() * 6.5,
+          hSize: 1.2 + rng() * 3.4,
+          rotSpeed: (rng() - 0.5) * 14,
+          tone: Math.floor(rng() * 3),
+        }))
+
+        const BASE_DUST = Array.from({ length: 28 }, (_, i) => ({
+          ang: (i / 28) * Math.PI * 2 + rng() * 0.3,
+          dist: 0.38 + rng() * 0.98,
+          size: 0.55 + rng() * 0.92,
+          speed: 1.7 + rng() * 2.3,
+          lift: rng() * 0.36,
+        }))
+
+        const LEAVES = Array.from({ length: 52 }, () => ({
+          x: rng(),
+          y: 0.15 + rng() * 0.62,
+          size: 2.4 + rng() * 5.2,
+          speed: 0.32 + rng() * 0.68,
+          spin: (rng() - 0.5) * 11,
+          wave: rng() * Math.PI * 2,
+        }))
+
+        const DISTANT_HOUSES = Array.from({ length: 17 }, (_, i) => ({
+          x: i * 0.064 + rng() * 0.022,
+          w: 0.03 + rng() * 0.032,
+          h: 0.03 + rng() * 0.044,
+          roof: 0.014 + rng() * 0.02,
+          lit: rng() > 0.56,
+        }))
+
+        const GRASS = Array.from({ length: 100 }, (_, i) => ({
+          x: i / 100 + (rng() - 0.5) * 0.01,
+          h: 0.011 + rng() * 0.026,
+          phase: rng() * Math.PI * 2,
+        }))
+
+        // Out-of-focus dark foreground reeds at bottom corners for true cinema lens depth
+        const FG_REEDS = Array.from({ length: 18 }, (_, i) => ({
+          x: i < 9 ? 0.01 + (i / 9) * 0.16 : 0.83 + ((i - 9) / 9) * 0.16,
+          h: 0.07 + rng() * 0.11,
+          thick: 2.2 + rng() * 2.5,
+          phase: rng() * Math.PI * 2,
+        }))
+
+        const RIPPLES = Array.from({ length: 34 }, () => ({
+          x: 0.03 + rng() * 0.94,
+          y: 0.784 + rng() * 0.19,
+          phase: rng(),
+          speed: 0.58 + rng() * 0.85,
+        }))
+
+        const YERO_PANELS = Array.from({ length: 8 }, (_, i) => ({
+          idx: i,
+          delay: i * 0.4,
+          spin: (i % 2 === 0 ? 1 : -1) * (3.8 + rng() * 4.2),
+          lift: 0.55 + rng() * 0.58,
+          drift: 0.6 + rng() * 0.65,
+          rust: rng(),
+          peelDir: i < 4 ? -1 : 1,
+        }))
+
+        const WALL_PLANKS = Array.from({ length: 24 }, (_, i) => ({
+          ox: (i % 5) / 5,
+          oy: Math.floor(i / 5) / 4.8,
+          vx: 0.32 + rng() * 0.92,
+          vy: -0.24 - rng() * 0.52,
+          rot: (rng() - 0.5) * 12,
+          delay: rng() * 0.42,
+          w: 0.015 + rng() * 0.024,
+          h: 0.007 + rng() * 0.015,
+          kind: i >= 19 ? 'glass' : i % 3 === 0 ? 'concrete' : 'wood',
+        }))
+
+        const DISSOLVE_MIST = Array.from({ length: 140 }, () => ({
+          ox: (rng() - 0.5) * 0.06,
+          oy: rng() * 0.24,
+          vx: (rng() - 0.25) * 0.1,
+          vy: -0.05 - rng() * 0.15,
+          size: 1.2 + rng() * 3.0,
+          delay: rng() * 0.65,
+          light: rng(),
+        }))
+
+        const LIGHTNING_EVENTS = [
+          { t: 54.8, x: 0.46, power: 1.0, impact: true },
+          { t: 59.5, x: 0.34, power: 1.0, impact: true },
+          { t: 65.5, x: 0.72, power: 0.75 },
+          { t: 71.4, x: 0.55, power: 0.68 },
+          { t: 77.0, x: 0.66, power: 1.0, impact: true },
+          { t: 82.2, x: 0.26, power: 0.9 },
+          { t: 111.2, x: 0.48, power: 0.75 },
+          { t: 120.8, x: 0.50, power: 1.0, impact: true },
+          { t: 125.8, x: 0.30, power: 1.0, impact: true },
+          { t: 136.9, x: 0.72, power: 0.85 },
+          { t: 142.6, x: 0.65, power: 1.0, impact: true },
+          { t: 148.4, x: 0.22, power: 0.88 },
+          { t: 159.6, x: 0.60, power: 0.85 },
+          { t: 165.6, x: 0.73, power: 1.0, impact: true },
+          { t: 170.8, x: 0.28, power: 0.95 },
+          { t: 224.9, x: 0.50, power: 0.95, impact: true },
+          { t: 251.4, x: 0.75, power: 0.6 },
+        ]
+
+        // HiDPI resize
+        let W = 1280
+        let H = 720
+        let DPR = 1
+        // Visible width in stage px (less than W when embed mode crops a portrait screen).
+        let VW = 0
+        // Phone version: a tiny copy of each frame, stretched over the screen, gives a cheap blurred backdrop.
+        let PORTRAIT = false
+        const BACKDROP_W = 36
+        const backdrop = document.getElementById('backdrop')
+        const bctx = backdrop.getContext('2d', { alpha: false })
+        function drawBackdrop() {
+          const sw = canvas.width
+          const sh = canvas.height
+          const bw = backdrop.width
+          const bh = backdrop.height
+          const scale = Math.max(bw / sw, bh / sh)
+          bctx.drawImage(canvas, (bw - sw * scale) / 2, (bh - sh * scale) / 2, sw * scale, sh * scale)
+          bctx.fillStyle = 'rgba(4, 6, 10, 0.5)'
+          bctx.fillRect(0, 0, bw, bh)
+        }
+        function resize() {
+          const rect = stageWrap.getBoundingClientRect()
+          DPR = Math.min(window.devicePixelRatio || 1, 2)
+          PORTRAIT = EMBED && rect.width < rect.height
+          document.documentElement.classList.toggle('portrait', PORTRAIT)
+          if (PORTRAIT) {
+            // Phone version: a full-width scene band (aspect EMBED_MIN_ASPECT, the 16:9 scene cropped around
+            // the camera focus), placed a little above centre with the lyrics underneath.
+            const vw = Math.max(1, rect.width)
+            const vh = Math.max(1, rect.height)
+            H = Math.max(180, Math.round(vw / EMBED_MIN_ASPECT))
+            W = Math.round((H * 16) / 9)
+            const top = Math.round((vh - H) * 0.4)
+            canvas.style.width = `${W}px`
+            canvas.style.height = `${H}px`
+            canvas.style.top = `${top}px`
+            canvas.style.transform = 'translateX(-50%)'
+            lyricBar.style.top = `${top + H + 18}px`
+            lyricBar.style.bottom = 'auto'
+            VW = Math.min(W, Math.round(vw))
+            backdrop.width = BACKDROP_W
+            backdrop.height = Math.max(1, Math.round((BACKDROP_W * vh) / vw))
+          } else if (EMBED) {
+            canvas.style.top = ''
+            canvas.style.transform = ''
+            lyricBar.style.top = ''
+            lyricBar.style.bottom = ''
+            // Full screen: landscape screens are used as-is; narrower ones are covered and cropped around the
+            // centre, where the camera keeps the action.
+            const vw = Math.max(1, rect.width)
+            const vh = Math.max(1, rect.height)
+            const aspect = Math.max(vw / vh, EMBED_MIN_ASPECT)
+            let w = vw
+            let h = vw / aspect
+            if (h < vh) {
+              h = vh
+              w = vh * aspect
+            }
+            W = Math.max(320, Math.round(w))
+            H = Math.max(180, Math.round(h))
+            canvas.style.width = `${W}px`
+            canvas.style.height = `${H}px`
+            VW = Math.min(W, Math.round(vw))
+          } else {
+            W = Math.max(320, Math.round(rect.width))
+            H = Math.max(180, Math.round(rect.height))
+            VW = W
+          }
+          canvas.width = Math.round(W * DPR)
+          canvas.height = Math.round(H * DPR)
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+        }
+        window.addEventListener('resize', resize)
+        resize()
+
+        let analyser = null
+        let freqData = null
+        function initAnalyserIfSafe() {
+          // Never hook the portfolio's audio into this frame's AudioContext: it would reroute (and could silence) the music.
+          if (analyser || EMBED || location.protocol === 'file:') return
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext
+            if (!AC) return
+            const actx = new AC()
+            const src = actx.createMediaElementSource(audio)
+            analyser = actx.createAnalyser()
+            analyser.fftSize = 128
+            src.connect(analyser)
+            analyser.connect(actx.destination)
+            freqData = new Uint8Array(analyser.frequencyBinCount)
+          } catch {
+            analyser = null
+          }
+        }
+
+        function getStorm(t) {
+          let s = 0.14
+          if (t < 26) s = lerp(0.08, 0.24, t / 26)
+          else if (t < 37.5) s = lerp(0.24, 0.36, (t - 26) / 11.5)
+          else if (t < 50.5) s = lerp(0.36, 0.56, (t - 37.5) / 13)
+          else if (t < 59.5) s = lerp(0.56, 0.94, (t - 50.5) / 9)
+          else if (t < 89) s = 0.9 + 0.08 * Math.sin(t * 2.1)
+          else if (t < 115.5) s = lerp(0.42, 0.6, (t - 89) / 26.5)
+          else if (t < 125.5) s = lerp(0.6, 1.0, (t - 115.5) / 10)
+          else if (t < 176) s = 0.97 + 0.03 * Math.sin(t * 3.1)
+          else if (t < 186) s = lerp(0.8, 0.2, smooth(176, 181, t))
+          else if (t < 224.5) s = lerp(0.25, 0.72, (t - 186) / 38.5)
+          else if (t < 233.5) s = lerp(0.75, 0.4, (t - 224.5) / 9)
+          else if (t < 257) s = lerp(0.4, 0.24, (t - 233.5) / 23.5)
+          else s = lerp(0.24, 0.04, smooth(257, 272, t))
+          return clamp(s, 0.04, 1)
+        }
+
+        function getCamera(t) {
+          let zoom = 1.0
+          let fx = 0.5
+          let fy = 0.54
+
+          if (t < 26) {
+            zoom = lerp(1.07, 1.0, smooth(0, 14, t))
+            fx = lerp(0.45, 0.5, smooth(0, 14, t))
+          } else if (t < 37.5) {
+            zoom = lerp(1.16, 1.04, smooth(30.5, 34.5, t))
+            fx = lerp(0.47, 0.55, smooth(30.5, 36, t))
+            fy = lerp(0.58, 0.55, smooth(30.5, 35, t))
+          } else if (t < 50.5) {
+            zoom = lerp(1.06, 1.26, smooth(38, 48, t))
+            fx = 0.5
+            fy = lerp(0.56, 0.64, smooth(38, 48, t))
+          } else if (t < 59.5) {
+            const p = smooth(50.5, 57.5, t)
+            const pull = smooth(57.5, 59.5, t)
+            zoom = lerp(1.26, 1.3, p) - pull * 0.3
+            fx = 0.5
+            fy = lerp(0.64, 0.54, p)
+          } else if (t < 89) {
+            zoom = 1.0 + smooth(76.5, 79, t) * 0.04
+            fx = 0.5
+            fy = 0.54
+          } else if (t < 115.5) {
+            const s = t - 89
+            zoom = lerp(1.22, 1.04, smooth(11, 15, s))
+            fx = 0.49
+            fy = lerp(0.6, 0.5, smooth(11, 15, s))
+          } else if (t < 125.5) {
+            zoom = lerp(1.06, 1.18, smooth(116, 123, t)) - smooth(123, 125.5, t) * 0.18
+            fx = 0.5
+            fy = 0.52
+          } else if (t < 176) {
+            zoom = 1.0 + smooth(164.5, 167, t) * 0.06
+            fx = 0.5 + smooth(165, 168, t) * 0.03
+            fy = 0.53
+          } else if (t < 186) {
+            zoom = lerp(1.02, 1.12, smooth(176, 185, t))
+            fx = 0.5
+            fy = 0.56
+          } else if (t < 233.5) {
+            const lonelyZoom = smooth(208, 224.5, t)
+            zoom = lerp(1.08, 1.34, lonelyZoom) - smooth(228, 233, t) * 0.22
+            fx = lerp(0.52, 0.5, lonelyZoom)
+            fy = lerp(0.58, 0.59, lonelyZoom)
+          } else {
+            zoom = lerp(1.08, 0.98, smooth(234, 266, t))
+            fx = 0.5
+            fy = 0.55
+          }
+
+          // Subtle organic handheld cinema camera breathing drift
+          fx += Math.sin(t * 0.55) * 0.004
+          fy += Math.cos(t * 0.43) * 0.003
+          return { zoom, fx, fy }
+        }
+
+        // Natural ice-white sky-to-ground cloud lightning
+        function drawLightning(x1, y1, x2, y2, alpha, seed, width = 2.8) {
+          if (alpha <= 0.01) return
+          const r = mulberry32(seed)
+          const pts = [{ x: x1, y: y1 }]
+          const steps = 14
+          const dist = Math.hypot(x2 - x1, y2 - y1)
+          const jitter = clamp(dist * 0.09, 8, W * 0.062)
+
+          for (let i = 1; i < steps; i++) {
+            const p = i / steps
+            const env = Math.sin(p * Math.PI)
+            pts.push({
+              x: lerp(x1, x2, p) + (r() - 0.5) * jitter * 2 * env,
+              y: lerp(y1, y2, p) + (r() - 0.5) * jitter * 0.42 * env,
+            })
+          }
+          pts.push({ x: x2, y: y2 })
+
+          ctx.save()
+          ctx.lineCap = 'round'
+          ctx.lineJoin = 'round'
+
+          ctx.beginPath()
+          pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+          ctx.strokeStyle = `rgba(176, 208, 238, ${alpha * 0.42})`
+          ctx.lineWidth = width * 4.4
+          ctx.shadowColor = 'rgba(186, 218, 248, 0.9)'
+          ctx.shadowBlur = 24
+          ctx.stroke()
+
+          ctx.beginPath()
+          pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+          ctx.strokeStyle = `rgba(248, 252, 255, ${alpha})`
+          ctx.lineWidth = width
+          ctx.shadowBlur = 8
+          ctx.stroke()
+
+          for (let i = 2; i < pts.length - 2; i += 2) {
+            if (r() < 0.35) continue
+            const bp = pts[i]
+            const dir = r() > 0.5 ? 1 : -1
+            const len = dist * (0.11 + r() * 0.14)
+            const bx = bp.x + dir * len * (0.45 + r() * 0.42)
+            const by = bp.y + len * (0.52 + r() * 0.45)
+            const mx = lerp(bp.x, bx, 0.5) + (r() - 0.5) * 16
+            const my = lerp(bp.y, by, 0.5) + (r() - 0.5) * 10
+            ctx.beginPath()
+            ctx.moveTo(bp.x, bp.y)
+            ctx.lineTo(mx, my)
+            ctx.lineTo(bx, by)
+            ctx.strokeStyle = `rgba(226, 238, 248, ${alpha * 0.65})`
+            ctx.lineWidth = width * 0.45
+            ctx.stroke()
+          }
+          ctx.restore()
+        }
+
+        // =========================================================================
+        // 2-BONE IK CINEMATIC STICKMAN RIG
+        // - True ground-pinned IK feet (zero floating/sliding!)
+        // - Optional exact world-space hand targets (lHandTarget / rHandTarget)
+        //   for realistic holding hands, wrap-around hugs, face-covering & photo grip!
+        // - Uniform solid matte charcoal ink across ALL limbs + crisp subtle rim light
+        // =========================================================================
+        function computeBodyMetrics(x, y, scale, facing, lean, spineCurve, headTilt, crouch) {
+          const unit = H * 0.215 * scale
+          const torsoLen = unit * 0.39
+          const upperArmLen = unit * 0.23
+          const lowerArmLen = unit * 0.22
+          const thighLen = unit * 0.265
+          const shinLen = unit * 0.265
+          const headR = unit * 0.128
+          const lineW = Math.max(2.6, unit * 0.046)
+
+          const hipX = x
+          const hipY = y - (thighLen + shinLen) * (0.975 - crouch * 0.42)
+
+          const torsoAng = lean * facing
+          const neckX = hipX + Math.sin(torsoAng) * torsoLen
+          const neckY = hipY - Math.cos(torsoAng) * torsoLen
+
+          const midSpineX = lerp(hipX, neckX, 0.52) - facing * Math.cos(torsoAng) * spineCurve * torsoLen * 0.44
+          const midSpineY = lerp(hipY, neckY, 0.52) - facing * Math.sin(torsoAng) * spineCurve * torsoLen * 0.44
+
+          const shoulderX = lerp(midSpineX, neckX, 0.8)
+          const shoulderY = lerp(midSpineY, neckY, 0.8)
+
+          const headAng = torsoAng + headTilt * facing
+          const headX = neckX + Math.sin(headAng) * (headR * 1.18)
+          const headY = neckY - Math.cos(headAng) * (headR * 1.18)
+
+          return {
+            unit, torsoLen, upperArmLen, lowerArmLen, thighLen, shinLen, headR, lineW,
+            hipX, hipY, midSpineX, midSpineY, neckX, neckY, shoulderX, shoulderY, headX, headY,
+          }
+        }
+
+        function drawStickman(opts) {
+          const {
+            x,
+            y,
+            scale = 1,
+            facing = 1,
+            lean = 0,
+            spineCurve = 0,
+            headTilt = 0,
+            crouch = 0,
+            // Optional FK angles OR exact world-space IK targets!
+            lArm = [0.18, 0.14],
+            rArm = [-0.18, 0.14],
+            lLeg = [0.15, -0.05],
+            rLeg = [-0.15, -0.05],
+            lHandTarget = null, // { x, y, bend?: 1|-1 }
+            rHandTarget = null,
+            lFootTarget = null, // { x, y }
+            rFootTarget = null,
+            walkPhase = null, // number -> automatic realistic ground-planted IK walk cycle!
+            walkAmp = 1,
+            ink = '#0b0e12',
+            rim = 'rgba(218, 232, 245, 0.52)',
+            alpha = 1,
+            eyeAlert = 0,
+            tears = 0,
+            reflection = true,
+            groundY = H * 0.78,
+            time = 0,
+          } = opts
+
+          if (alpha <= 0.01) return null
+
+          // Subtle natural breathing chest/head motion
+          const breath = Math.sin(time * 2.4 + x * 0.01) * 0.014
+          const walkBob = walkPhase !== null ? Math.abs(Math.sin(walkPhase)) * 0.045 * walkAmp : 0
+
+          const m = computeBodyMetrics(
+            x,
+            y,
+            scale,
+            facing,
+            lean + breath,
+            spineCurve,
+            headTilt + breath * 0.6,
+            crouch + walkBob,
+          )
+
+          const fkLimb = (sx, sy, a1, l1, a2, l2) => {
+            const ang1 = a1 * facing
+            const jx = sx + Math.sin(ang1) * l1
+            const jy = sy + Math.cos(ang1) * l1
+            const ang2 = (a1 + a2) * facing
+            const ex = jx + Math.sin(ang2) * l2
+            const ey = jy + Math.cos(ang2) * l2
+            return { jx, jy, ex, ey }
+          }
+
+          // Compute realistic IK walk foot targets when walkPhase is provided
+          let autoLFoot = lFootTarget
+          let autoRFoot = rFootTarget
+          let autoLArm = lArm
+          let autoRArm = rArm
+
+          if (walkPhase !== null && walkAmp > 0.02) {
+            const stride = m.unit * 0.25 * walkAmp
+            const liftH = m.unit * 0.095 * walkAmp
+            const s1 = Math.sin(walkPhase)
+            const c1 = Math.cos(walkPhase)
+            const s2 = Math.sin(walkPhase + Math.PI)
+            const c2 = Math.cos(walkPhase + Math.PI)
+            if (!autoLFoot) {
+              autoLFoot = {
+                x: x + s1 * stride * facing,
+                y: y - Math.max(0, c1) * liftH,
+              }
+            }
+            if (!autoRFoot) {
+              autoRFoot = {
+                x: x + s2 * stride * facing,
+                y: y - Math.max(0, c2) * liftH,
+              }
+            }
+            if (!opts.lArm && !lHandTarget) autoLArm = [-s1 * 0.36 * walkAmp, 0.26]
+            if (!opts.rArm && !rHandTarget) autoRArm = [-s2 * 0.36 * walkAmp, 0.26]
+          }
+
+          // Legs: IK when foot target given (knees always bend forward naturally: -facing)
+          const ll = autoLFoot
+            ? solveIK(m.hipX, m.hipY, autoLFoot.x, autoLFoot.y, m.thighLen, m.shinLen, -facing)
+            : fkLimb(m.hipX, m.hipY, lLeg[0], m.thighLen, lLeg[1], m.shinLen)
+          const rl = autoRFoot
+            ? solveIK(m.hipX, m.hipY, autoRFoot.x, autoRFoot.y, m.thighLen, m.shinLen, -facing)
+            : fkLimb(m.hipX, m.hipY, rLeg[0], m.thighLen, rLeg[1], m.shinLen)
+
+          // Arms: IK when exact hand target given (elbows bend backward/down naturally: +facing)
+          const la = lHandTarget
+            ? solveIK(m.shoulderX, m.shoulderY, lHandTarget.x, lHandTarget.y, m.upperArmLen, m.lowerArmLen, lHandTarget.bend ?? facing)
+            : fkLimb(m.shoulderX, m.shoulderY, autoLArm[0], m.upperArmLen, autoLArm[1], m.lowerArmLen)
+          const ra = rHandTarget
+            ? solveIK(m.shoulderX, m.shoulderY, rHandTarget.x, rHandTarget.y, m.upperArmLen, m.lowerArmLen, rHandTarget.bend ?? facing)
+            : fkLimb(m.shoulderX, m.shoulderY, autoRArm[0], m.upperArmLen, autoRArm[1], m.lowerArmLen)
+
+          // Foot toe tips for grounded human silhouette
+          const footLen = m.unit * 0.065
+          const traceSkeleton = () => {
+            ctx.beginPath()
+            // Spine
+            ctx.moveTo(m.hipX, m.hipY)
+            ctx.quadraticCurveTo(m.midSpineX, m.midSpineY, m.neckX, m.neckY)
+            // Legs + subtle grounded feet
+            ctx.moveTo(m.hipX, m.hipY); ctx.lineTo(ll.jx, ll.jy); ctx.lineTo(ll.ex, ll.ey); ctx.lineTo(ll.ex + facing * footLen, ll.ey)
+            ctx.moveTo(m.hipX, m.hipY); ctx.lineTo(rl.jx, rl.jy); ctx.lineTo(rl.ex, rl.ey); ctx.lineTo(rl.ex + facing * footLen, rl.ey)
+            // Arms
+            ctx.moveTo(m.shoulderX, m.shoulderY); ctx.lineTo(la.jx, la.jy); ctx.lineTo(la.ex, la.ey)
+            ctx.moveTo(m.shoulderX, m.shoulderY); ctx.lineTo(ra.jx, ra.jy); ctx.lineTo(ra.ex, ra.ey)
+          }
+
+          // Wet asphalt ground reflection
+          if (reflection && y <= groundY + 6) {
+            ctx.save()
+            ctx.globalAlpha = alpha * 0.22 * clamp(1 - (groundY - y) / (H * 0.25), 0.15, 1)
+            ctx.translate(0, groundY)
+            ctx.scale(1, -0.3)
+            ctx.translate(0, -groundY)
+            ctx.lineCap = 'round'
+            ctx.lineJoin = 'round'
+            ctx.strokeStyle = '#06090d'
+            ctx.fillStyle = '#06090d'
+            ctx.lineWidth = m.lineW * 1.15
+            traceSkeleton()
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.arc(m.headX, m.headY, m.headR, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.restore()
+          }
+
+          ctx.save()
+          ctx.globalAlpha = alpha
+          ctx.lineCap = 'round'
+          ctx.lineJoin = 'round'
+
+          // Ground contact shadow
+          const heightAbove = Math.max(0, groundY - y)
+          const shScale = clamp(1 - heightAbove / (H * 0.25), 0.2, 1)
+          if (heightAbove < H * 0.6) {
+            ctx.fillStyle = `rgba(0, 0, 0, ${0.42 * shScale})`
+            ctx.beginPath()
+            ctx.ellipse((ll.ex + rl.ex) * 0.5, groundY + 2, m.unit * 0.26 * shScale, 4.0 * shScale, 0, 0, Math.PI * 2)
+            ctx.fill()
+          }
+
+          // Uniform subtle natural rain-sky rim light around ALL limbs + torso
+          ctx.strokeStyle = rim
+          ctx.lineWidth = m.lineW + 1.8
+          traceSkeleton()
+          ctx.stroke()
+
+          // Uniform solid matte charcoal ink across entire figure (zero half-coloring!)
+          ctx.strokeStyle = ink
+          ctx.lineWidth = m.lineW
+          traceSkeleton()
+          ctx.stroke()
+
+          // Solid matte ink head with crisp uniform overcast rim
+          ctx.beginPath()
+          ctx.arc(m.headX, m.headY, m.headR, 0, Math.PI * 2)
+          ctx.fillStyle = ink
+          ctx.fill()
+          ctx.strokeStyle = rim
+          ctx.lineWidth = 1.3
+          ctx.stroke()
+
+          // Clean white intense eye inside head only during storm awakening
+          if (eyeAlert > 0.05) {
+            ctx.save()
+            const ex = m.headX + facing * m.headR * 0.36
+            const ey = m.headY - m.headR * 0.06
+            ctx.fillStyle = `rgba(241, 245, 249, ${eyeAlert * 0.92})`
+            ctx.beginPath()
+            ctx.ellipse(ex, ey, m.headR * 0.2, m.headR * 0.095, -0.18 * facing, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.restore()
+          }
+
+          // Natural silver-gray teardrops
+          if (tears > 0.05) {
+            ctx.save()
+            const tx = m.headX + facing * m.headR * 0.3
+            const ty = m.headY + m.headR * 0.28
+            for (let i = 0; i < 5; i++) {
+              const p = (time * 1.15 + i * 0.2) % 1
+              const dropY = ty + p * Math.max(20, groundY - ty)
+              const dropX = tx + p * p * 10
+              const a = Math.sin(p * Math.PI) * tears * 0.85
+              ctx.fillStyle = `rgba(216, 232, 246, ${a})`
+              ctx.beginPath()
+              ctx.ellipse(dropX, dropY, 1.6, 3.8, 0.06, 0, Math.PI * 2)
+              ctx.fill()
+            }
+            ctx.restore()
+          }
+
+          ctx.restore()
+          return { ...m, la, ra, ll, rl }
+        }
+
+        // Helper: Realistic IK-connected Couple (either Holding Hands OR Wrapping into a Real Embrace/Hug!)
+        // `hugAmt`: 0 = holding hands warmly, 1 = full cheek-to-shoulder embrace with arms wrapped around each other's backs!
+        function drawCoupleInteraction(cx, groundY, scale, hugAmt, opts = {}) {
+          const {
+            inkA = '#0b0e12',
+            inkB = '#131820',
+            rimA = 'rgba(222, 234, 245, 0.54)',
+            rimB = 'rgba(242, 228, 210, 0.56)',
+            alpha = 1,
+            reflection = true,
+            time = 0,
+            sway = 1,
+          } = opts
+
+          const u = H * 0.215 * scale
+          const gentle = Math.sin(time * 2.1) * 0.015 * sway
+          const halfGap = lerp(u * 0.245, u * 0.155, hugAmt)
+
+          const xA = cx - halfGap
+          const xB = cx + halfGap
+          const scaleB = scale * 0.94
+
+          const leanA = lerp(0.04, 0.14, hugAmt) + gentle
+          const leanB = lerp(0.04, 0.15, hugAmt) - gentle
+          const curveA = lerp(0.04, 0.18, hugAmt)
+          const curveB = lerp(0.05, 0.2, hugAmt)
+          const headA = lerp(0.06, 0.22, hugAmt)
+          const headB = lerp(0.05, 0.24, hugAmt)
+
+          const mA = computeBodyMetrics(xA, groundY, scale, 1, leanA, curveA, headA, 0.02)
+          const mB = computeBodyMetrics(xB, groundY, scaleB, -1, leanB, curveB, headB, 0.02)
+
+          // Exact shared holding-hands point comfortably within BOTH stickmen's arm reach (zero gap, zero floating dot!)
+          const claspX = (xA + xB) * 0.5 + Math.sin(time * 2.1) * u * 0.02 * sway
+          const claspY = groundY - u * 0.55 + Math.cos(time * 2.1) * u * 0.012 * sway
+
+          // Exact wrap-around hug hand targets (resting directly on each other's upper/mid back!)
+          const hugTargetAL = { x: mB.midSpineX + u * 0.05, y: lerp(mB.hipY, mB.shoulderY, 0.52), bend: 1 }
+          const hugTargetAR = { x: mB.shoulderX + u * 0.04, y: mB.shoulderY + u * 0.05, bend: 1 }
+          const hugTargetBL = { x: mA.shoulderX - u * 0.04, y: mA.shoulderY + u * 0.03, bend: -1 }
+          const hugTargetBR = { x: mA.midSpineX - u * 0.05, y: lerp(mA.hipY, mA.shoulderY, 0.45), bend: -1 }
+
+          // Blend smoothly from holding-hands targets -> wrap-around hug targets!
+          const lHandA = {
+            x: lerp(claspX, hugTargetAL.x, hugAmt),
+            y: lerp(claspY, hugTargetAL.y, hugAmt),
+            bend: 1,
+          }
+          const rHandA = hugAmt > 0.12
+            ? { x: lerp(mA.hipX - u * 0.1, hugTargetAR.x, smooth(0.12, 0.95, hugAmt)), y: lerp(mA.hipY + u * 0.08, hugTargetAR.y, smooth(0.12, 0.95, hugAmt)), bend: 1 }
+            : null
+
+          const lHandB = {
+            x: lerp(claspX, hugTargetBL.x, hugAmt),
+            y: lerp(claspY, hugTargetBL.y, hugAmt),
+            bend: -1,
+          }
+          const rHandB = hugAmt > 0.12
+            ? { x: lerp(mB.hipX + u * 0.1, hugTargetBR.x, smooth(0.12, 0.95, hugAmt)), y: lerp(mB.hipY + u * 0.08, hugTargetBR.y, smooth(0.12, 0.95, hugAmt)), bend: -1 }
+            : null
+
+          // Natural firmly grounded stance feet
+          const rigA = drawStickman({
+            x: xA,
+            y: groundY,
+            scale,
+            facing: 1,
+            lean: leanA,
+            spineCurve: curveA,
+            headTilt: headA,
+            crouch: 0.02,
+            lHandTarget: lHandA,
+            rHandTarget: rHandA,
+            rArm: [-0.15, 0.16],
+            lFootTarget: { x: xA + u * 0.1, y: groundY },
+            rFootTarget: { x: xA - u * 0.12, y: groundY },
+            ink: inkA,
+            rim: rimA,
+            alpha,
+            reflection,
+            groundY,
+            time,
+          })
+
+          const rigB = drawStickman({
+            x: xB,
+            y: groundY,
+            scale: scaleB,
+            facing: -1,
+            lean: leanB,
+            spineCurve: curveB,
+            headTilt: headB,
+            crouch: 0.02,
+            lHandTarget: lHandB,
+            rHandTarget: rHandB,
+            rArm: [-0.15, 0.16],
+            lFootTarget: { x: xB - u * 0.09, y: groundY },
+            rFootTarget: { x: xB + u * 0.11, y: groundY },
+            ink: inkB,
+            rim: rimB,
+            alpha,
+            reflection,
+            groundY,
+            time,
+          })
+
+          return { rigA, rigB }
+        }
+
+        // =========================================================================
+        // REALISTIC VOLUMETRIC 2D TORNADO + GROUNDED HUMAN-SIZED STICKMAN INSIDE
+        // =========================================================================
+        function drawRealisticTornado(baseX, groundY, opts) {
+          const {
+            strength = 1,
+            tilt = 0.09,
+            time = 0,
+            flashAlpha = 0,
+            includeStickman = false,
+            walking = false,
+            facing = 1,
+          } = opts
+
+          if (strength <= 0.03) return
+
+          const cloudY = -H * 0.04
+          const funnelH = groundY - cloudY
+          const topX = baseX + W * tilt
+          const topHalfW = W * (0.125 + strength * 0.095)
+          const baseHalfW = W * (0.018 + strength * 0.03)
+          const slices = 38
+
+          const getSlice = (u) => {
+            const sway =
+              Math.sin(u * 4.2 - time * 2.8) * W * 0.022 * Math.sin(u * Math.PI) * strength +
+              Math.sin(u * 7.5 - time * 4.6) * W * 0.008 * Math.sin(u * Math.PI)
+            const cx = lerp(baseX, topX, Math.pow(u, 1.15)) + sway
+            const cy = lerp(groundY, cloudY, u)
+            const funnelProfile = Math.pow(u, 1.75) * 0.85 + Math.pow(u, 0.65) * 0.15
+            const churn = 1 + Math.sin(u * 14 - time * 9.5) * 0.075
+            const halfW = lerp(baseHalfW, topHalfW, funnelProfile) * churn
+            return { cx, cy, halfW }
+          }
+
+          const points = []
+          for (let i = 0; i <= slices; i++) points.push(getSlice(i / slices))
+
+          ctx.save()
+
+          // 1. Back-side orbiting debris
+          for (const d of TORNADO_DEBRIS) {
+            const h = (d.h + time * d.climb * (0.5 + strength * 0.8)) % 1
+            const ang = d.angle + time * d.speed * (1.25 - h * 0.35)
+            const depthSin = Math.sin(ang)
+            if (depthSin >= 0) continue
+            const sl = getSlice(h)
+            const orbitR = sl.halfW * (d.radial + (1 - h) * 0.85)
+            const px = sl.cx + Math.cos(ang) * orbitR
+            const py = sl.cy + depthSin * orbitR * 0.18
+            const a = clamp(strength * (0.35 + (1 - h) * 0.35), 0, 0.72)
+            ctx.save()
+            ctx.translate(px, py)
+            ctx.rotate(time * d.rotSpeed + d.angle)
+            ctx.fillStyle = d.tone === 0 ? `rgba(16, 20, 24, ${a})` : d.tone === 1 ? `rgba(22, 34, 28, ${a})` : `rgba(54, 64, 74, ${a})`
+            ctx.fillRect(-d.w * 0.5, -d.hSize * 0.5, d.w, d.hSize)
+            ctx.restore()
+          }
+
+          // 2. Outer rain-wrapped condensation sheath
+          ctx.beginPath()
+          for (let i = 0; i <= slices; i++) {
+            const p = points[i]
+            if (i === 0) ctx.moveTo(p.cx - p.halfW * 1.5, p.cy)
+            else ctx.lineTo(p.cx - p.halfW * 1.5, p.cy)
+          }
+          for (let i = slices; i >= 0; i--) {
+            const p = points[i]
+            ctx.lineTo(p.cx + p.halfW * 1.5, p.cy)
+          }
+          ctx.closePath()
+          const sheathGrad = ctx.createLinearGradient(topX - topHalfW * 1.5, 0, topX + topHalfW * 1.5, 0)
+          const litBoost = flashAlpha * 75
+          sheathGrad.addColorStop(0, 'rgba(65, 80, 96, 0)')
+          sheathGrad.addColorStop(0.28, `rgba(${Math.round(52 + litBoost)}, ${Math.round(64 + litBoost)}, ${Math.round(78 + litBoost)}, ${0.28 * strength})`)
+          sheathGrad.addColorStop(0.5, `rgba(${Math.round(24 + litBoost * 0.5)}, ${Math.round(31 + litBoost * 0.5)}, ${Math.round(40 + litBoost * 0.5)}, ${0.42 * strength})`)
+          sheathGrad.addColorStop(0.78, `rgba(${Math.round(76 + litBoost)}, ${Math.round(92 + litBoost)}, ${Math.round(108 + litBoost)}, ${0.26 * strength})`)
+          sheathGrad.addColorStop(1, 'rgba(65, 80, 96, 0)')
+          ctx.fillStyle = sheathGrad
+          ctx.fill()
+
+          // 3. Main 3D-shaded volumetric funnel body
+          ctx.beginPath()
+          for (let i = 0; i <= slices; i++) {
+            const p = points[i]
+            if (i === 0) ctx.moveTo(p.cx - p.halfW, p.cy)
+            else ctx.lineTo(p.cx - p.halfW, p.cy)
+          }
+          for (let i = slices; i >= 0; i--) {
+            const p = points[i]
+            ctx.lineTo(p.cx + p.halfW, p.cy)
+          }
+          ctx.closePath()
+          const bodyGrad = ctx.createLinearGradient(baseX - topHalfW, 0, topX + topHalfW, 0)
+          bodyGrad.addColorStop(0, `rgba(${Math.round(88 + litBoost)}, ${Math.round(104 + litBoost)}, ${Math.round(120 + litBoost)}, ${0.55 * strength})`)
+          bodyGrad.addColorStop(0.32, `rgba(${Math.round(28 + litBoost * 0.45)}, ${Math.round(36 + litBoost * 0.45)}, ${Math.round(46 + litBoost * 0.45)}, ${0.88 * strength})`)
+          bodyGrad.addColorStop(0.62, `rgba(${Math.round(16 + litBoost * 0.35)}, ${Math.round(21 + litBoost * 0.35)}, ${Math.round(28 + litBoost * 0.35)}, ${0.92 * strength})`)
+          bodyGrad.addColorStop(0.88, `rgba(${Math.round(62 + litBoost * 0.8)}, ${Math.round(76 + litBoost * 0.8)}, ${Math.round(90 + litBoost * 0.8)}, ${0.65 * strength})`)
+          bodyGrad.addColorStop(1, 'rgba(70, 84, 98, 0.08)')
+          ctx.fillStyle = bodyGrad
+          ctx.fill()
+
+          // 4. Normal human-sized stickman walking grounded right inside the storm's eye!
+          if (includeStickman && strength > 0.18) {
+            drawStickman({
+              x: baseX + Math.sin(time * 2.4) * 3,
+              y: groundY,
+              scale: 0.86,
+              facing,
+              lean: walking ? 0.24 : 0.14,
+              spineCurve: 0.12,
+              headTilt: 0.1,
+              crouch: 0.06,
+              walkPhase: walking ? time * 4.2 : null,
+              walkAmp: walking ? 0.85 : 0,
+              lLeg: [0.22, -0.08],
+              rLeg: [-0.24, -0.08],
+              lArm: [0.24, 0.22],
+              rArm: [-0.22, 0.2],
+              ink: '#090c10',
+              rim: `rgba(218, 232, 245, ${0.52 + flashAlpha * 0.35})`,
+              alpha: clamp(strength * 1.15, 0, 1) * 0.94,
+              eyeAlert: clamp(strength * 1.1, 0, 1),
+              reflection: true,
+              groundY,
+              time,
+            })
+          }
+
+          // 5. Turbulent churning cloud puffs wrapping in front of the funnel
+          for (let i = 1; i < slices; i += 2) {
+            const u = i / slices
+            const p = points[i]
+            const shift = Math.sin(time * (6.2 + (1 - u) * 3) + i * 0.9) * p.halfW * 0.38
+            const puffR = p.halfW * (0.72 + 0.25 * Math.sin(time * 4 + i))
+            const puffH = Math.max(8, (funnelH / slices) * 2.2)
+            const isLightSide = (i + Math.floor(time * 8)) % 3 === 0
+            const g = ctx.createRadialGradient(p.cx + shift, p.cy, 2, p.cx + shift, p.cy, puffR)
+            if (isLightSide) {
+              g.addColorStop(0, `rgba(${Math.round(115 + litBoost)}, ${Math.round(132 + litBoost)}, ${Math.round(148 + litBoost)}, ${0.26 * strength})`)
+              g.addColorStop(1, 'rgba(80, 95, 110, 0)')
+            } else {
+              g.addColorStop(0, `rgba(${Math.round(14 + litBoost * 0.3)}, ${Math.round(19 + litBoost * 0.3)}, ${Math.round(25 + litBoost * 0.3)}, ${0.4 * strength})`)
+              g.addColorStop(1, 'rgba(14, 19, 25, 0)')
+            }
+            ctx.fillStyle = g
+            ctx.beginPath()
+            ctx.ellipse(p.cx + shift, p.cy, puffR, puffH, -0.14, 0, Math.PI * 2)
+            ctx.fill()
+          }
+
+          // 6. Helical wind-shear mist filaments
+          ctx.lineCap = 'round'
+          for (let s = 0; s < 14; s++) {
+            const u = ((s / 14) + time * 0.28) % 0.96
+            const p = getSlice(u)
+            const p2 = getSlice(clamp(u + 0.06, 0, 1))
+            const phase = (time * 4.5 + s * 1.7) % (Math.PI * 2)
+            const x1 = p.cx - p.halfW * 0.92 * Math.cos(phase)
+            const x2 = p2.cx + p2.halfW * 0.95 * Math.cos(phase + 0.6)
+            const a = Math.sin(u * Math.PI) * strength * (0.14 + flashAlpha * 0.16)
+            ctx.strokeStyle = `rgba(186, 204, 220, ${a})`
+            ctx.lineWidth = 1.1 + (1 - u) * 1.1
+            ctx.beginPath()
+            ctx.moveTo(x1, p.cy)
+            ctx.quadraticCurveTo((x1 + x2) * 0.5, (p.cy + p2.cy) * 0.5 + 8, x2, p2.cy)
+            ctx.stroke()
+          }
+
+          // 7. Supercell wall cloud collar seamlessly merging into upper sky
+          const collarY = H * 0.05
+          const collarGrad = ctx.createRadialGradient(topX, collarY, topHalfW * 0.25, topX, collarY, topHalfW * 2.45)
+          collarGrad.addColorStop(0, `rgba(${Math.round(14 + litBoost * 0.35)}, ${Math.round(20 + litBoost * 0.35)}, ${Math.round(27 + litBoost * 0.35)}, ${0.96 * strength})`)
+          collarGrad.addColorStop(0.58, `rgba(${Math.round(26 + litBoost * 0.45)}, ${Math.round(34 + litBoost * 0.45)}, ${Math.round(44 + litBoost * 0.45)}, ${0.78 * strength})`)
+          collarGrad.addColorStop(1, 'rgba(20, 26, 34, 0)')
+          ctx.fillStyle = collarGrad
+          ctx.beginPath()
+          ctx.ellipse(topX, collarY, topHalfW * 2.45, H * 0.17, 0, 0, Math.PI * 2)
+          ctx.fill()
+
+          // 8. Churning touchdown mist & debris collar swirling around the stickman's lower legs
+          for (const bd of BASE_DUST) {
+            const ang = bd.ang + time * bd.speed
+            const bx = baseX + Math.cos(ang) * baseHalfW * (2.6 + bd.dist * 2.4)
+            const by = groundY - bd.lift * H * 0.095 + Math.sin(ang) * 7
+            const brx = baseHalfW * (1.2 + bd.size * 1.45)
+            const bry = brx * 0.42
+            const dg = ctx.createRadialGradient(bx, by, 2, bx, by, brx)
+            dg.addColorStop(0, `rgba(${Math.round(34 + litBoost * 0.5)}, ${Math.round(40 + litBoost * 0.5)}, ${Math.round(46 + litBoost * 0.5)}, ${0.52 * strength})`)
+            dg.addColorStop(0.65, `rgba(${Math.round(62 + litBoost * 0.6)}, ${Math.round(72 + litBoost * 0.6)}, ${Math.round(82 + litBoost * 0.6)}, ${0.24 * strength})`)
+            dg.addColorStop(1, 'rgba(40, 48, 56, 0)')
+            ctx.fillStyle = dg
+            ctx.beginPath()
+            ctx.ellipse(bx, by, brx, bry, 0, 0, Math.PI * 2)
+            ctx.fill()
+          }
+
+          // 9. Front-side orbiting debris chunks
+          for (const d of TORNADO_DEBRIS) {
+            const h = (d.h + time * d.climb * (0.5 + strength * 0.8)) % 1
+            const ang = d.angle + time * d.speed * (1.25 - h * 0.35)
+            const depthSin = Math.sin(ang)
+            if (depthSin < 0) continue
+            const sl = getSlice(h)
+            const orbitR = sl.halfW * (d.radial + (1 - h) * 0.9)
+            const px = sl.cx + Math.cos(ang) * orbitR
+            const py = sl.cy + depthSin * orbitR * 0.2
+            const a = clamp(strength * (0.55 + (1 - h) * 0.4), 0, 0.92)
+            ctx.save()
+            ctx.translate(px, py)
+            ctx.rotate(time * d.rotSpeed + d.angle)
+            ctx.fillStyle = d.tone === 0 ? `rgba(14, 17, 20, ${a})` : d.tone === 1 ? `rgba(22, 34, 28, ${a})` : `rgba(88, 98, 108, ${a})`
+            ctx.fillRect(-d.w * 0.55, -d.hSize * 0.55, d.w * 1.1, d.hSize * 1.1)
+            ctx.restore()
+          }
+
+          ctx.restore()
+        }
+
+        // =========================================================================
+        // CINEMATIC THOUGHT-CLOUD MEMORY WINDOW (NO MS-PAINT WHITE BLOBS!)
+        // Smooth sculpted billowing cloud frame with a warm golden-hour memory
+        // scene inside (sunlit dusk sky, soft haze, IK holding-hands / real hug!)
+        // contrasting emotionally against the cold dark storm outside.
+        // =========================================================================
+        function traceSmoothThoughtCloud(cx, cy, rx, ry) {
+          // Smooth scalloped cubic-bezier cloud silhouette (continuous single curve!)
+          const lobes = 12
+          const pts = []
+          for (let i = 0; i < lobes; i++) {
+            const a = (i / lobes) * Math.PI * 2
+            const wobble = 1 + 0.08 * Math.sin(i * 2.3)
+            pts.push({
+              x: cx + Math.cos(a) * rx * wobble,
+              y: cy + Math.sin(a) * ry * wobble,
+              a,
+            })
+          }
+          ctx.beginPath()
+          for (let i = 0; i < lobes; i++) {
+            const p0 = pts[i]
+            const p1 = pts[(i + 1) % lobes]
+            const midA = p0.a + Math.PI / lobes
+            const bulge = 1.24 + 0.06 * Math.cos(i * 1.9)
+            const cpx = cx + Math.cos(midA) * rx * bulge
+            const cpy = cy + Math.sin(midA) * ry * bulge
+            if (i === 0) ctx.moveTo(p0.x, p0.y)
+            ctx.quadraticCurveTo(cpx, cpy, p1.x, p1.y)
+          }
+          ctx.closePath()
+        }
+
+        function drawCinematicThoughtCloud(cx, cy, rx, ry, mode, alpha, popProgress, time) {
+          if (alpha <= 0.01) return
+
+          if (popProgress > 0.01) {
+            ctx.save()
+            for (let i = 0; i < 16; i++) {
+              const ang = (i / 16) * Math.PI * 2
+              const px = cx + Math.cos(ang) * rx * (0.35 + popProgress * 0.9)
+              const py = cy + Math.sin(ang) * ry * (0.35 + popProgress * 0.9) - popProgress * 18
+              const pr = 11 * (1 - popProgress * 0.65)
+              const a = (1 - popProgress) * alpha * 0.35
+              ctx.fillStyle = `rgba(218, 224, 232, ${a})`
+              ctx.beginPath()
+              ctx.arc(px, py, pr, 0, Math.PI * 2)
+              ctx.fill()
+            }
+            ctx.restore()
+            return
+          }
+
+          const bobY = cy + Math.sin(time * 1.5 + (mode === 'hug' ? 1.6 : 0)) * 3.2
+
+          ctx.save()
+          ctx.globalAlpha = alpha
+
+          // Soft atmospheric outer glow + subtle depth shadow (blends naturally into film!)
+          ctx.save()
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'
+          ctx.shadowBlur = 26
+          ctx.shadowOffsetY = 8
+          traceSmoothThoughtCloud(cx, bobY, rx, ry)
+          ctx.fillStyle = 'rgba(26, 22, 20, 0.86)'
+          ctx.fill()
+          ctx.restore()
+
+          // Clip rich warm golden-hour memory flashback inside the scalloped thought cloud!
+          ctx.save()
+          traceSmoothThoughtCloud(cx, bobY, rx * 0.97, ry * 0.96)
+          ctx.clip()
+
+          // Warm nostalgic sunset/golden-hour sky inside memory (contrasts against cold gray storm!)
+          const memSky = ctx.createLinearGradient(cx, bobY - ry, cx, bobY + ry)
+          memSky.addColorStop(0, '#3a3442')
+          memSky.addColorStop(0.45, '#8c6654')
+          memSky.addColorStop(0.82, '#e0aa72')
+          memSky.addColorStop(1, '#261e1c')
+          ctx.fillStyle = memSky
+          ctx.fillRect(cx - rx * 1.4, bobY - ry * 1.4, rx * 2.8, ry * 2.8)
+
+          // Warm low sunset sun glow behind the couple inside the memory
+          const sunG = ctx.createRadialGradient(cx, bobY + ry * 0.25, 4, cx, bobY + ry * 0.25, rx * 0.85)
+          sunG.addColorStop(0, 'rgba(255, 235, 190, 0.72)')
+          sunG.addColorStop(0.45, 'rgba(240, 174, 108, 0.28)')
+          sunG.addColorStop(1, 'rgba(240, 174, 108, 0)')
+          ctx.fillStyle = sunG
+          ctx.fillRect(cx - rx * 1.3, bobY - ry * 1.3, rx * 2.6, ry * 2.6)
+
+          // Soft dark ground strip inside memory
+          const miniGround = bobY + ry * 0.56
+          ctx.fillStyle = '#1b1615'
+          ctx.fillRect(cx - rx * 1.3, miniGround, rx * 2.6, ry * 0.8)
+
+          // IK-connected holding hands or real wrap-around hug inside the golden memory!
+          const miniScale = (ry / (H * 0.215)) * 0.95
+          drawCoupleInteraction(cx, miniGround, miniScale, mode === 'hug' ? 1 : 0, {
+            inkA: '#131012',
+            inkB: '#191417',
+            rimA: 'rgba(255, 224, 172, 0.72)',
+            rimB: 'rgba(255, 224, 172, 0.72)',
+            alpha: alpha * 0.98,
+            reflection: true,
+            time,
+            sway: 0.75,
+          })
+
+          // Soft inner misty cloud vignette around the inside border
+          const innerRim = ctx.createRadialGradient(cx, bobY, ry * 0.55, cx, bobY, rx * 1.15)
+          innerRim.addColorStop(0, 'rgba(255, 240, 220, 0)')
+          innerRim.addColorStop(1, 'rgba(218, 224, 232, 0.36)')
+          ctx.fillStyle = innerRim
+          ctx.fillRect(cx - rx * 1.4, bobY - ry * 1.4, rx * 2.8, ry * 2.8)
+          ctx.restore()
+
+          // Delicate translucent mist outline around the sculpted thought cloud
+          traceSmoothThoughtCloud(cx, bobY, rx, ry)
+          ctx.strokeStyle = 'rgba(226, 232, 238, 0.42)'
+          ctx.lineWidth = 1.6
+          ctx.stroke()
+
+          ctx.restore()
+        }
+
+        // Realistic Filipino typhoon background with multi-plane mist depth
+        function drawWorld(groundY, t, storm, wind, flashAlpha, streetlightAlpha) {
+          ctx.save()
+
+          // 1. Distant hazy mountain ridge
+          const mLit = Math.round(flashAlpha * 38)
+          ctx.fillStyle = `rgb(${22 + mLit}, ${29 + mLit}, ${37 + mLit})`
+          ctx.beginPath()
+          ctx.moveTo(-40, groundY)
+          for (let x = -40; x <= W + 40; x += W / 16) {
+            const ridge = Math.sin(x * 0.0045 + 1.2) * H * 0.068 + Math.cos(x * 0.011) * H * 0.024
+            ctx.lineTo(x, groundY - H * 0.095 - ridge)
+          }
+          ctx.lineTo(W + 40, groundY)
+          ctx.closePath()
+          ctx.fill()
+
+          // Atmospheric rain-mist bands drifting across distant valley
+          for (const m of MIST_BANDS) {
+            const mx = (((m.x + t * m.speed * (0.4 + wind * 1.45)) % 1.34) - 0.17) * W
+            const my = m.y * H
+            const rx = m.rx * W
+            const ry = m.ry * H
+            const mg = ctx.createRadialGradient(mx, my, 4, mx, my, rx)
+            mg.addColorStop(0, `rgba(154, 174, 192, ${0.12 + storm * 0.1 + flashAlpha * 0.14})`)
+            mg.addColorStop(1, 'rgba(154, 174, 192, 0)')
+            ctx.fillStyle = mg
+            ctx.beginPath()
+            ctx.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2)
+            ctx.fill()
+          }
+
+          // 2. Distant dark barangay silhouettes with soft warm hazy windows
+          for (const h of DISTANT_HOUSES) {
+            const x = h.x * W
+            const w = h.w * W
+            const hh = h.h * H
+            const rh = h.roof * H
+            ctx.fillStyle = '#131920'
+            ctx.fillRect(x, groundY - hh, w, hh)
+            ctx.beginPath()
+            ctx.moveTo(x - 3, groundY - hh)
+            ctx.lineTo(x + w * 0.5, groundY - hh - rh)
+            ctx.lineTo(x + w + 3, groundY - hh)
+            ctx.closePath()
+            ctx.fill()
+            if (h.lit && storm < 0.88) {
+              const wx = x + w * 0.45
+              const wy = groundY - hh * 0.55
+              const halo = ctx.createRadialGradient(wx, wy, 1, wx, wy, w * 0.65)
+              halo.addColorStop(0, `rgba(248, 204, 120, ${0.34 * (1 - storm * 0.6)})`)
+              halo.addColorStop(1, 'rgba(248, 204, 120, 0)')
+              ctx.fillStyle = halo
+              ctx.beginPath()
+              ctx.arc(wx, wy, w * 0.65, 0, Math.PI * 2)
+              ctx.fill()
+              ctx.fillStyle = `rgba(250, 212, 134, ${0.42 * (1 - storm * 0.6)})`
+              ctx.fillRect(x + w * 0.35, groundY - hh * 0.65, w * 0.22, hh * 0.22)
+            }
+          }
+
+          // 3. Weathered utility poles & wind-whipped cables
+          const poles = [W * 0.07, W * 0.43, W * 0.92]
+          const poleTops = poles.map((px, i) => {
+            const ph = H * (i === 1 ? 0.35 : 0.41)
+            const sway = Math.sin(t * (2.6 + wind * 3.8) + i) * (1.8 + wind * 4.5)
+            return { x: px, topX: px + sway, topY: groundY - ph }
+          })
+
+          ctx.strokeStyle = 'rgba(18, 23, 29, 0.75)'
+          ctx.lineWidth = 1.2
+          for (let i = 0; i < poleTops.length - 1; i++) {
+            const a = poleTops[i]
+            const b = poleTops[i + 1]
+            for (let wire = 0; wire < 2; wire++) {
+              const wy = wire * 10
+              const sag = 24 + Math.sin(t * (4.2 + wind * 7.5) + i + wire) * (4 + wind * 18)
+              ctx.beginPath()
+              ctx.moveTo(a.topX, a.topY + wy)
+              ctx.quadraticCurveTo((a.topX + b.topX) * 0.5, (a.topY + b.topY) * 0.5 + wy + sag, b.topX, b.topY + wy)
+              ctx.stroke()
+            }
+          }
+
+          for (let i = 0; i < poleTops.length; i++) {
+            const p = poleTops[i]
+            ctx.strokeStyle = '#181e25'
+            ctx.lineWidth = 4.6
+            ctx.beginPath()
+            ctx.moveTo(p.x, groundY)
+            ctx.lineTo(p.topX, p.topY)
+            ctx.stroke()
+
+            ctx.lineWidth = 2.4
+            ctx.beginPath()
+            ctx.moveTo(p.topX - 15, p.topY + 6)
+            ctx.lineTo(p.topX + 15, p.topY + 6)
+            ctx.stroke()
+
+            if (storm > 0.78 && i === 0 && Math.sin(t * 19) > 0.93) {
+              ctx.save()
+              ctx.fillStyle = '#fef08a'
+              ctx.shadowColor = '#f59e0b'
+              ctx.shadowBlur = 14
+              ctx.beginPath()
+              ctx.arc(p.topX + 11, p.topY + 6, 3.0, 0, Math.PI * 2)
+              ctx.fill()
+              ctx.restore()
+            }
+          }
+
+          // 4. Wet bending coconut palms
+          const trees = [
+            { x: W * 0.13, h: H * 0.25, s: 1.0 },
+            { x: W * 0.87, h: H * 0.22, s: 0.92 },
+            { x: W * 0.95, h: H * 0.16, s: 0.72 },
+          ]
+          for (let i = 0; i < trees.length; i++) {
+            const tr = trees[i]
+            const bend = wind * 40 + Math.sin(t * (3.2 + wind * 5.2) + i * 1.9) * (5 + wind * 15)
+            const tipX = tr.x + bend
+            const tipY = groundY - tr.h * (1 - clamp(wind * 0.13, 0, 0.17))
+
+            ctx.strokeStyle = '#111816'
+            ctx.lineWidth = 5.2 * tr.s
+            ctx.lineCap = 'round'
+            ctx.beginPath()
+            ctx.moveTo(tr.x, groundY)
+            ctx.quadraticCurveTo(tr.x + bend * 0.35, groundY - tr.h * 0.55, tipX, tipY)
+            ctx.stroke()
+
+            ctx.strokeStyle = '#15201c'
+            ctx.lineWidth = 2.3 * tr.s
+            for (let b = 0; b < 6; b++) {
+              const baseAng = -2.3 + b * 0.48 + wind * 0.58
+              const flutter = Math.sin(t * (6.2 + wind * 9) + b * 1.3 + i) * (0.1 + wind * 0.2)
+              const ang = baseAng + flutter
+              const blen = (24 + (b % 3) * 10) * tr.s
+              const bx = tipX + Math.cos(ang) * blen
+              const by = tipY + Math.sin(ang) * blen
+              ctx.beginPath()
+              ctx.moveTo(tipX, tipY)
+              ctx.quadraticCurveTo(lerp(tipX, bx, 0.5) + wind * 8, lerp(tipY, by, 0.5) - 5, bx, by + 6)
+              ctx.stroke()
+            }
+          }
+
+          // 5. Realistic sodium-vapor streetlight with volumetric rain cone
+          if (streetlightAlpha > 0.02) {
+            const lx = W * 0.62
+            const ly = groundY - H * 0.36
+            const flicker = 0.88 + 0.12 * Math.sin(t * 21) * (storm > 0.4 ? 1 : 0.15)
+            ctx.save()
+            ctx.globalAlpha = streetlightAlpha
+            ctx.strokeStyle = '#1e242b'
+            ctx.lineWidth = 4
+            ctx.beginPath()
+            ctx.moveTo(lx + 18, groundY)
+            ctx.lineTo(lx + 18, ly)
+            ctx.quadraticCurveTo(lx + 18, ly - 14, lx - 6, ly - 10)
+            ctx.stroke()
+
+            const cone = ctx.createRadialGradient(lx - 6, ly - 8, 2, lx - 6, groundY - 20, H * 0.48)
+            cone.addColorStop(0, `rgba(255, 224, 165, ${0.44 * flicker})`)
+            cone.addColorStop(0.36, `rgba(234, 179, 98, ${0.15 * flicker})`)
+            cone.addColorStop(1, 'rgba(234, 179, 98, 0)')
+            ctx.fillStyle = cone
+            ctx.beginPath()
+            ctx.moveTo(lx - 14, ly - 8)
+            ctx.lineTo(lx - 130, groundY + 12)
+            ctx.lineTo(lx + 100, groundY + 12)
+            ctx.lineTo(lx + 2, ly - 8)
+            ctx.closePath()
+            ctx.fill()
+
+            // Warm wet puddle glow directly beneath streetlight
+            const pGlow = ctx.createRadialGradient(lx - 14, groundY + 16, 4, lx - 14, groundY + 16, W * 0.11)
+            pGlow.addColorStop(0, `rgba(248, 206, 128, ${0.22 * flicker})`)
+            pGlow.addColorStop(1, 'rgba(248, 206, 128, 0)')
+            ctx.fillStyle = pGlow
+            ctx.fillRect(lx - W * 0.15, groundY, W * 0.3, H * 0.16)
+
+            ctx.fillStyle = `rgba(255, 244, 214, ${0.96 * flicker})`
+            ctx.shadowColor = '#f59e0b'
+            ctx.shadowBlur = 18
+            ctx.beginPath()
+            ctx.arc(lx - 6, ly - 8, 3.8, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.restore()
+          }
+
+          // 6. Swaying wet grass blades
+          ctx.strokeStyle = '#141d1a'
+          ctx.lineWidth = 1.4
+          for (const g of GRASS) {
+            const gx = g.x * W
+            const gh = g.h * H
+            const bend = wind * 16 + Math.sin(t * (5 + wind * 9) + g.phase) * (2.5 + wind * 6.5)
+            ctx.beginPath()
+            ctx.moveTo(gx, groundY + 1)
+            ctx.quadraticCurveTo(gx + bend * 0.45, groundY - gh * 0.55, gx + bend, groundY - gh)
+            ctx.stroke()
+          }
+
+          ctx.restore()
+        }
+
+        // Realistic Filipino house with hanging tungsten bulb, galvanized steel YERO, and couple blown away on collapse
+        function drawHouse(hx, groundY, scale, opts) {
+          const {
+            yeroBlow = 0,
+            wallBreak = 0,
+            rattle = 0,
+            alpha = 1,
+            time = 0,
+            showCouple = true,
+          } = opts
+
+          if (alpha <= 0.01) return
+
+          const hw = W * 0.22 * scale
+          const hh = H * 0.255 * scale
+          const roofH = H * 0.115 * scale
+          const shakeX = rattle * Math.sin(time * 48) * 3.5
+          const shakeY = rattle * Math.cos(time * 41) * 1.5
+          const baseX = hx + shakeX
+          const baseY = groundY + shakeY
+          const left = baseX - hw * 0.5
+          const right = baseX + hw * 0.5
+          const topY = baseY - hh
+          const apexY = topY - roofH
+
+          ctx.save()
+          ctx.globalAlpha = alpha
+          ctx.lineCap = 'round'
+          ctx.lineJoin = 'round'
+
+          const warmth = clamp(1 - wallBreak * 0.5, 0, 1) * alpha
+
+          if (warmth > 0.02) {
+            const spill = ctx.createRadialGradient(baseX, groundY + 14, 4, baseX, groundY + 14, hw * 0.76)
+            spill.addColorStop(0, `rgba(244, 190, 102, ${0.2 * warmth})`)
+            spill.addColorStop(1, 'rgba(244, 190, 102, 0)')
+            ctx.fillStyle = spill
+            ctx.fillRect(left - 28, groundY, hw + 56, H * 0.16)
+          }
+
+          if (wallBreak <= 0.01) {
+            const wallGrad = ctx.createLinearGradient(left, topY, left, baseY)
+            wallGrad.addColorStop(0, '#2a2623')
+            wallGrad.addColorStop(1, '#1c1917')
+            ctx.fillStyle = wallGrad
+            ctx.fillRect(left, topY, hw, hh)
+
+            if (warmth > 0.02) {
+              const swayBulb = Math.sin(time * (4 + rattle * 6)) * (2 + rattle * 8)
+              const bx = baseX + swayBulb
+              const by = topY + hh * 0.19
+              const roomGrad = ctx.createRadialGradient(bx, by, 4, baseX, baseY - hh * 0.44, hw * 0.62)
+              roomGrad.addColorStop(0, `rgba(255, 220, 146, ${0.46 * warmth})`)
+              roomGrad.addColorStop(0.55, `rgba(186, 126, 58, ${0.16 * warmth})`)
+              roomGrad.addColorStop(1, 'rgba(42, 38, 35, 0)')
+              ctx.fillStyle = roomGrad
+              ctx.fillRect(left + 3, topY + 3, hw - 6, hh - 6)
+
+              // Hanging tungsten bulb cord swaying in the storm
+              ctx.strokeStyle = 'rgba(20, 18, 16, 0.8)'
+              ctx.lineWidth = 1.2
+              ctx.beginPath()
+              ctx.moveTo(baseX, topY + 2)
+              ctx.lineTo(bx, by)
+              ctx.stroke()
+              ctx.fillStyle = `rgba(255, 240, 196, ${0.9 * warmth})`
+              ctx.beginPath()
+              ctx.arc(bx, by + 2, 2.5, 0, Math.PI * 2)
+              ctx.fill()
+            }
+
+            ctx.strokeStyle = 'rgba(15, 13, 12, 0.55)'
+            ctx.lineWidth = 1.2
+            for (let row = 1; row <= 5; row++) {
+              const ry = topY + (hh * row) / 6
+              ctx.beginPath()
+              ctx.moveTo(left + 1, ry)
+              ctx.lineTo(right - 1, ry)
+              ctx.stroke()
+            }
+
+            ctx.strokeStyle = '#4f4842'
+            ctx.lineWidth = Math.max(2.2, 3 * scale)
+            ctx.beginPath()
+            ctx.moveTo(left - 8, baseY); ctx.lineTo(right + 8, baseY)
+            ctx.moveTo(left, baseY); ctx.lineTo(left, topY); ctx.lineTo(right, topY); ctx.lineTo(right, baseY)
+            ctx.stroke()
+
+            const dx = left + hw * 0.1
+            const dw = hw * 0.19
+            const dh = hh * 0.62
+            ctx.fillStyle = '#231c17'
+            ctx.fillRect(dx, baseY - dh, dw, dh)
+            ctx.strokeStyle = '#4e4238'
+            ctx.lineWidth = 1.5
+            ctx.strokeRect(dx, baseY - dh, dw, dh)
+
+            const wx = baseX + hw * 0.28
+            const wy = topY + hh * 0.34
+            const ws = hw * 0.19
+            ctx.fillStyle = `rgba(247, 206, 122, ${0.42 * warmth})`
+            ctx.fillRect(wx - ws * 0.5, wy - ws * 0.5, ws, ws)
+            ctx.strokeStyle = '#5c4e41'
+            ctx.lineWidth = 2
+            ctx.strokeRect(wx - ws * 0.5, wy - ws * 0.5, ws, ws)
+            ctx.beginPath()
+            ctx.moveTo(wx, wy - ws * 0.5); ctx.lineTo(wx, wy + ws * 0.5)
+            ctx.moveTo(wx - ws * 0.5, wy); ctx.lineTo(wx + ws * 0.5, wy)
+            ctx.stroke()
+
+            if (rattle > 0.72) {
+              const ca = smooth(0.72, 0.98, rattle)
+              ctx.strokeStyle = `rgba(12, 10, 9, ${ca * 0.95})`
+              ctx.lineWidth = 2.2
+              ctx.beginPath()
+              ctx.moveTo(left, topY + hh * 0.22)
+              ctx.lineTo(left + hw * 0.14, topY + hh * 0.42)
+              ctx.lineTo(left + hw * 0.08, topY + hh * 0.66)
+              ctx.lineTo(left + hw * 0.18, baseY - 4)
+              ctx.moveTo(right, topY + hh * 0.28)
+              ctx.lineTo(right - hw * 0.13, topY + hh * 0.5)
+              ctx.lineTo(right - hw * 0.06, topY + hh * 0.72)
+              ctx.stroke()
+            }
+          } else {
+            ctx.strokeStyle = '#3d3732'
+            ctx.lineWidth = 2.6
+            ctx.beginPath()
+            ctx.moveTo(left - 8, baseY); ctx.lineTo(right + 8, baseY)
+            ctx.moveTo(left, baseY); ctx.lineTo(left + 4, baseY - hh * 0.22)
+            ctx.moveTo(right, baseY); ctx.lineTo(right - 5, baseY - hh * 0.16)
+            ctx.stroke()
+
+            for (const sh of WALL_PLANKS) {
+              const dt = Math.max(0, wallBreak - sh.delay)
+              const px = left + sh.ox * hw + dt * W * sh.vx * 0.24 + dt * dt * W * sh.vx * 0.25
+              const py = topY + sh.oy * hh + dt * H * sh.vy * 0.48 + dt * dt * H * 0.12
+              const rot = dt * sh.rot
+              const a = clamp(1 - dt * 0.2, 0, 0.95) * alpha
+              if (a <= 0.02) continue
+              ctx.save()
+              ctx.translate(px, py)
+              ctx.rotate(rot)
+              if (sh.kind === 'glass') {
+                ctx.fillStyle = `rgba(248, 224, 160, ${a * 0.55})`
+                ctx.strokeStyle = `rgba(255, 245, 215, ${a * 0.85})`
+              } else if (sh.kind === 'concrete') {
+                ctx.fillStyle = `rgba(74, 78, 82, ${a})`
+                ctx.strokeStyle = `rgba(38, 42, 46, ${a})`
+              } else {
+                ctx.fillStyle = `rgba(82, 64, 50, ${a})`
+                ctx.strokeStyle = `rgba(34, 26, 20, ${a})`
+              }
+              ctx.lineWidth = 1.4
+              ctx.beginPath()
+              ctx.rect(-sh.w * W * 0.5, -sh.h * H * 0.5, sh.w * W, sh.h * H)
+              ctx.fill()
+              ctx.stroke()
+              ctx.restore()
+            }
+          }
+
+          // Couple inside shelter: realistic IK hug while hiding -> violently blown away when walls break!
+          if (showCouple) {
+            if (wallBreak <= 0.08) {
+              drawCoupleInteraction(baseX, baseY, 0.65 * scale, 0.88, {
+                inkA: '#0d0c0b',
+                inkB: '#151311',
+                rimA: `rgba(252, 215, 145, ${0.55 * warmth + 0.2})`,
+                rimB: `rgba(252, 215, 145, ${0.55 * warmth + 0.2})`,
+                alpha: alpha * 0.96,
+                reflection: false,
+                time,
+                sway: 1.8,
+              })
+            } else {
+              const coupleSpecs = [
+                { ox: -hw * 0.1, s: 0.65 * scale, facing: 1, delay: 0.08, vx: 0.29, vy: -0.27, spin: 4.9, flailPhase: 0 },
+                { ox: hw * 0.1, s: 0.61 * scale, facing: -1, delay: 0.2, vx: 0.35, vy: -0.33, spin: -5.5, flailPhase: 1.9 },
+              ]
+              for (const cp of coupleSpecs) {
+                const blowDt = Math.max(0, wallBreak - cp.delay)
+                const cAlpha = clamp(1 - blowDt * 0.32, 0, 1) * alpha * 0.96
+                if (cAlpha <= 0.02) continue
+                const cx = baseX + cp.ox + blowDt * W * cp.vx + blowDt * blowDt * W * 0.1
+                const cy = baseY + blowDt * H * cp.vy - Math.sin(clamp(blowDt * 1.6, 0, Math.PI)) * H * 0.14
+                const rot = blowDt * cp.spin
+                const flail = Math.sin(time * 22 + cp.flailPhase)
+                ctx.save()
+                const pivotY = cy - H * 0.09 * cp.s
+                ctx.translate(cx, pivotY)
+                ctx.rotate(rot)
+                ctx.translate(-cx, -pivotY)
+                drawStickman({
+                  x: cx,
+                  y: cy,
+                  scale: cp.s,
+                  facing: cp.facing,
+                  lean: -0.15,
+                  spineCurve: -0.22,
+                  headTilt: -0.25,
+                  crouch: 0.18,
+                  lArm: [2.35 + flail * 0.45, -0.35],
+                  rArm: [-2.15 - flail * 0.45, 0.35],
+                  lLeg: [0.55 + flail * 0.4, -0.55],
+                  rLeg: [-0.45 - flail * 0.4, -0.45],
+                  ink: '#0d0c0b',
+                  rim: `rgba(252, 215, 145, ${0.45 * warmth + 0.2})`,
+                  alpha: cAlpha,
+                  reflection: false,
+                  groundY: cy + H * 2,
+                  time,
+                })
+                ctx.restore()
+              }
+            }
+          }
+
+          if (wallBreak < 0.75) {
+            const trussA = (1 - wallBreak / 0.75) * alpha
+            ctx.strokeStyle = `rgba(74, 62, 52, ${0.75 * trussA})`
+            ctx.lineWidth = 2.4
+            ctx.beginPath()
+            ctx.moveTo(left - hw * 0.1, topY + 2)
+            ctx.lineTo(baseX, apexY)
+            ctx.lineTo(right + hw * 0.1, topY + 2)
+            ctx.moveTo(baseX, apexY)
+            ctx.lineTo(baseX, topY)
+            ctx.stroke()
+          }
+
+          const n = YERO_PANELS.length
+          for (let i = 0; i < n; i++) {
+            const sh = YERO_PANELS[i]
+            const u = (i + 0.5) / n
+            const isLeft = u < 0.5
+            const st = isLeft ? u * 2 : (u - 0.5) * 2
+            const sx = isLeft ? lerp(left - hw * 0.12, baseX, st) : lerp(baseX, right + hw * 0.12, st)
+            const sy = isLeft ? lerp(topY + 2, apexY, st) : lerp(apexY, topY + 2, st)
+            const baseAngle = isLeft ? -Math.atan2(roofH, hw * 0.62) : Math.atan2(roofH, hw * 0.62)
+
+            let px = sx
+            let py = sy
+            let ang = baseAngle + rattle * Math.sin(time * 42 + i * 2.1) * 0.11
+            let sheetAlpha = alpha
+
+            if (yeroBlow > sh.delay - 0.35 && yeroBlow <= sh.delay) {
+              const peel = (yeroBlow - (sh.delay - 0.35)) / 0.35
+              ang += peel * 0.45 * sh.peelDir
+              py -= peel * 8
+              ctx.save()
+              ctx.fillStyle = `rgba(255, 224, 150, ${1 - peel})`
+              ctx.beginPath()
+              ctx.arc(sx, sy, 2.4, 0, Math.PI * 2)
+              ctx.fill()
+              ctx.restore()
+            } else if (yeroBlow > sh.delay) {
+              const dt = yeroBlow - sh.delay
+              px = sx + dt * W * 0.24 * sh.drift + dt * dt * W * 0.08
+              py = sy - Math.sin(clamp(dt * 1.35, 0, Math.PI)) * H * 0.22 * sh.lift - dt * H * 0.14 * sh.lift
+              ang = baseAngle + dt * sh.spin
+              sheetAlpha = clamp(1 - dt * 0.24, 0, 1) * alpha
+            }
+
+            if (sheetAlpha <= 0.02) continue
+
+            const sheetW = (hw * 1.28) / n
+            const sheetH = Math.max(6.5, 9.5 * scale)
+            ctx.save()
+            ctx.translate(px, py)
+            ctx.rotate(ang)
+            ctx.globalAlpha = sheetAlpha
+            ctx.fillStyle = sh.rust > 0.55 ? '#6d625a' : '#64707c'
+            ctx.strokeStyle = '#9aa6b2'
+            ctx.lineWidth = 1.4
+            ctx.beginPath()
+            ctx.rect(-sheetW * 0.56, -sheetH * 0.5, sheetW * 1.12, sheetH)
+            ctx.fill()
+            ctx.stroke()
+
+            ctx.beginPath()
+            for (let r = -2; r <= 2; r++) {
+              const rx = (r / 2.6) * sheetW * 0.5
+              ctx.moveTo(rx, -sheetH * 0.45)
+              ctx.lineTo(rx, sheetH * 0.45)
+            }
+            ctx.strokeStyle = 'rgba(28, 34, 40, 0.72)'
+            ctx.lineWidth = 1.1
+            ctx.stroke()
+            ctx.restore()
+          }
+
+          ctx.restore()
+        }
+
+        function drawWindAndLeaves(intensity, time, eyeFreeze) {
+          if (intensity <= 0.16) return
+          ctx.save()
+          const streakCount = Math.floor(8 + intensity * 18)
+          for (let i = 0; i < streakCount; i++) {
+            const sp = (0.82 + (i % 5) * 0.3 + intensity * 1.05) * (1 - eyeFreeze * 0.92)
+            const px = ((time * sp + i * 0.17) % 1.38) - 0.22
+            const py = 0.15 + ((i * 0.31) % 0.63)
+            const len = W * (0.09 + intensity * 0.15)
+            const x = px * W
+            const y = py * H
+            const wave = Math.sin(time * 9 + i) * 9
+            const grad = ctx.createLinearGradient(x, y, x + len, y)
+            grad.addColorStop(0, 'rgba(185, 202, 218, 0)')
+            grad.addColorStop(0.5, `rgba(195, 210, 224, ${0.08 + intensity * 0.15})`)
+            grad.addColorStop(1, 'rgba(185, 202, 218, 0)')
+            ctx.strokeStyle = grad
+            ctx.lineWidth = 1.1 + intensity * 1.1
+            ctx.beginPath()
+            ctx.moveTo(x, y)
+            ctx.quadraticCurveTo(x + len * 0.5, y + wave, x + len, y - wave * 0.45)
+            ctx.stroke()
+          }
+
+          const leafCount = Math.floor(LEAVES.length * clamp((intensity - 0.18) * 1.25, 0, 1))
+          for (let i = 0; i < leafCount; i++) {
+            const lf = LEAVES[i]
+            const sp = lf.speed * (0.65 + intensity * 1.65) * (1 - eyeFreeze * 0.94)
+            const lx = (((lf.x + time * sp) % 1.15) - 0.07) * W
+            const ly = (lf.y + Math.sin(time * 3.5 + lf.wave) * 0.05) * H
+            ctx.save()
+            ctx.translate(lx, ly)
+            ctx.rotate(time * lf.spin * (1 - eyeFreeze * 0.9))
+            ctx.fillStyle = `rgba(20, 32, 26, ${0.58 + intensity * 0.34})`
+            ctx.beginPath()
+            ctx.ellipse(0, 0, lf.size, lf.size * 0.42, 0, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.restore()
+          }
+          ctx.restore()
+        }
+
+        function drawPhoto(px, py, rot, alpha) {
+          if (alpha <= 0.01) return
+          const pw = Math.max(30, W * 0.04)
+          const ph = pw * 1.22
+          ctx.save()
+          ctx.translate(px, py)
+          ctx.rotate(rot)
+          ctx.globalAlpha = alpha
+          ctx.fillStyle = '#e7e5e0'
+          ctx.strokeStyle = '#9ca3af'
+          ctx.lineWidth = 1.2
+          ctx.fillRect(-pw * 0.5, -ph * 0.5, pw, ph)
+          ctx.strokeRect(-pw * 0.5, -ph * 0.5, pw, ph)
+
+          ctx.fillStyle = '#242930'
+          ctx.fillRect(-pw * 0.4, -ph * 0.4, pw * 0.8, ph * 0.62)
+
+          ctx.strokeStyle = '#e2c391'
+          ctx.lineWidth = 1.3
+          ctx.beginPath()
+          ctx.arc(-pw * 0.14, -ph * 0.18, 2.6, 0, Math.PI * 2)
+          ctx.moveTo(-pw * 0.14, -ph * 0.11); ctx.lineTo(-pw * 0.14, ph * 0.14)
+          ctx.arc(pw * 0.14, -ph * 0.17, 2.4, 0, Math.PI * 2)
+          ctx.moveTo(pw * 0.14, -ph * 0.1); ctx.lineTo(pw * 0.14, ph * 0.14)
+          ctx.stroke()
+          ctx.restore()
+        }
+
+        // Organic film grain overlay
+        const grainCanvas = document.createElement('canvas')
+        grainCanvas.width = 160
+        grainCanvas.height = 90
+        const gctx = grainCanvas.getContext('2d')
+        const gImg = gctx.createImageData(160, 90)
+        for (let i = 0; i < gImg.data.length; i += 4) {
+          const v = 110 + Math.floor(rng() * 50)
+          gImg.data[i] = v
+          gImg.data[i + 1] = v
+          gImg.data[i + 2] = v
+          gImg.data[i + 3] = 10
+        }
+        gctx.putImageData(gImg, 0, 0)
+
+        let demoClock = 0
+        let lastRenderT = 0
+        let lastRenderNow = performance.now()
+        const smoothCam = { zoom: 1.07, fx: 0.45, fy: 0.54 }
+
+        function render(now) {
+          // Hidden while the music is stopped: skip drawing to save CPU, resume on the next frame after play.
+          if (EMBED && audio.paused) {
+            lastRenderNow = now
+            requestAnimationFrame(render)
+            return
+          }
+          const dt = clamp((now - lastRenderNow) / 1000, 0.001, 0.05)
+          lastRenderNow = now
+          const t = audio.paused ? demoClock : audio.currentTime
+          if (!audio.paused) demoClock = t
+
+          const storm = getStorm(t)
+          const wind = storm * 1.22
+          const targetCam = getCamera(t)
+
+          // Smooth continuous camera damping (snaps only when user manually scrubs/jumps chapters!)
+          if (Math.abs(t - lastRenderT) > 0.45) {
+            smoothCam.zoom = targetCam.zoom
+            smoothCam.fx = targetCam.fx
+            smoothCam.fy = targetCam.fy
+          } else {
+            const k = 1 - Math.exp(-dt * 4.2)
+            smoothCam.zoom = lerp(smoothCam.zoom, targetCam.zoom, k)
+            smoothCam.fx = lerp(smoothCam.fx, targetCam.fx, k)
+            smoothCam.fy = lerp(smoothCam.fy, targetCam.fy, k)
+          }
+          lastRenderT = t
+          const cam = smoothCam
+
+          let flashAlpha = 0
+          let activeBolt = null
+          let impactFlash = 0
+          for (const ev of LIGHTNING_EVENTS) {
+            const age = t - ev.t
+            if (age >= 0 && age < 0.52) {
+              const flicker = age < 0.1 ? 1 : age < 0.18 ? 0.3 : age < 0.3 ? 0.82 : (0.52 - age) / 0.22
+              const a = clamp(flicker * ev.power, 0, 1)
+              if (a > flashAlpha) {
+                flashAlpha = a
+                activeBolt = { x: ev.x * W, seed: Math.floor(ev.t * 100), alpha: a }
+              }
+              if (ev.impact && age < 0.07) {
+                impactFlash = Math.max(impactFlash, 1 - age / 0.07)
+              }
+            }
+          }
+
+          const wallShake = t >= 165.5 && t <= 168.8 ? 1 - (t - 165.5) / 3.3 : 0
+          const galeRumble = storm > 0.72 ? (storm - 0.72) * 3.5 : 0
+          const shake = flashAlpha * 6.5 + wallShake * 10 + galeRumble
+          const shakeX = shake > 0.2 ? Math.sin(now * 0.095) * shake : 0
+          const shakeY = shake > 0.2 ? Math.cos(now * 0.115) * shake * 0.6 : 0
+
+          ctx.save()
+          ctx.translate(W * 0.5 + shakeX, H * 0.5 + shakeY)
+          ctx.scale(cam.zoom, cam.zoom)
+          ctx.translate(-W * cam.fx, -H * cam.fy)
+
+          const groundY = H * 0.78
+
+          // 1. REALISTIC OVERCAST PHILIPPINE TYPHOON SKY
+          const darkShift = storm * 0.34
+          const sky = ctx.createLinearGradient(0, -H * 0.15, 0, groundY)
+          sky.addColorStop(0, `rgb(${Math.round(15 - darkShift * 8)}, ${Math.round(21 - darkShift * 10)}, ${Math.round(29 - darkShift * 10)})`)
+          sky.addColorStop(0.55, `rgb(${Math.round(31 - darkShift * 10)}, ${Math.round(42 - darkShift * 12)}, ${Math.round(53 - darkShift * 12)})`)
+          sky.addColorStop(1, `rgb(${Math.round(62 - darkShift * 14)}, ${Math.round(76 - darkShift * 16)}, ${Math.round(88 - darkShift * 16)})`)
+          ctx.fillStyle = sky
+          ctx.fillRect(-W * 0.25, -H * 0.25, W * 1.5, H * 1.5)
+
+          if (flashAlpha > 0.02) {
+            const fg = ctx.createRadialGradient(
+              activeBolt ? activeBolt.x : W * 0.5,
+              H * 0.14,
+              14,
+              W * 0.5,
+              H * 0.35,
+              W * 0.9,
+            )
+            fg.addColorStop(0, `rgba(226, 238, 248, ${flashAlpha * 0.48})`)
+            fg.addColorStop(0.45, `rgba(148, 174, 198, ${flashAlpha * 0.22})`)
+            fg.addColorStop(1, 'rgba(18, 24, 32, 0)')
+            ctx.fillStyle = fg
+            ctx.fillRect(-W * 0.25, -H * 0.25, W * 1.5, H * 1.5)
+          }
+
+          // 2. HEAVY CUMULONIMBUS CLOUDS
+          for (const c of CLOUDS) {
+            const sp = c.speed * (0.45 + wind * 1.45)
+            const cx = (((c.x + t * sp) % 1.38) - 0.19) * W
+            const cy = c.y * H + Math.sin(t * 0.6 + c.phase) * 4
+            const rx = c.rx * W
+            const ry = c.ry * H
+            const base = 24 + Math.round(c.shade * 26)
+            const lit = Math.round(flashAlpha * 115)
+            const cg = ctx.createRadialGradient(cx, cy, ry * 0.1, cx, cy, rx)
+            cg.addColorStop(0, `rgba(${base + lit}, ${base + 7 + lit}, ${base + 14 + lit}, ${0.52 + storm * 0.3})`)
+            cg.addColorStop(1, 'rgba(20, 27, 34, 0)')
+            ctx.fillStyle = cg
+            ctx.beginPath()
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
+            ctx.fill()
+          }
+
+          // 3. SKY-TO-GROUND LIGHTNING
+          if (activeBolt) {
+            drawLightning(activeBolt.x, -H * 0.08, activeBolt.x + W * 0.035, groundY * 0.95, activeBolt.alpha, activeBolt.seed, 3.0)
+          }
+
+          // 4. REALISTIC WORLD
+          const streetlightAlpha =
+            t < 26
+              ? 0.64 * (1 - smooth(22, 26, t))
+              : t >= 186 && t < 234
+                ? smooth(186, 192, t) * (1 - smooth(231, 234, t)) * 0.94
+                : 0
+          drawWorld(groundY, t, storm, wind, flashAlpha, streetlightAlpha)
+
+          // 5. WET REFLECTIVE ROAD
+          const gLit = Math.round(flashAlpha * 46)
+          const gGrad = ctx.createLinearGradient(0, groundY, 0, H * 1.15)
+          gGrad.addColorStop(0, `rgb(${26 + gLit}, ${33 + gLit}, ${40 + gLit})`)
+          gGrad.addColorStop(0.25, '#12171d')
+          gGrad.addColorStop(1, '#090c10')
+          ctx.fillStyle = gGrad
+          ctx.fillRect(-W * 0.25, groundY, W * 1.5, H * 0.5)
+
+          ctx.strokeStyle = `rgba(175, 194, 210, ${0.18 + storm * 0.14 + flashAlpha * 0.35})`
+          ctx.lineWidth = 1.2
+          ctx.beginPath()
+          ctx.moveTo(-W * 0.25, groundY)
+          ctx.lineTo(W * 1.25, groundY)
+          ctx.stroke()
+
+          const eyeFreeze = smooth(176, 179.5, t) * (1 - smooth(184, 186.8, t))
+
+          // Puddle splash rings + tiny water impact crowns!
+          for (const rp of RIPPLES) {
+            const p = (rp.phase + t * rp.speed * (1 - eyeFreeze * 0.88)) % 1
+            const rx = rp.x * W
+            const ry = rp.y * H
+            const rad = (4 + p * 22) * (0.6 + storm * 0.65)
+            const a = (1 - p) * (0.11 + storm * 0.24)
+            ctx.strokeStyle = `rgba(202, 218, 232, ${a})`
+            ctx.lineWidth = 1
+            ctx.beginPath()
+            ctx.ellipse(rx, ry, rad, rad * 0.23, 0, 0, Math.PI * 2)
+            ctx.stroke()
+            if (p < 0.22 && storm > 0.25) {
+              const spH = (1 - p / 0.22) * (4 + storm * 5)
+              ctx.beginPath()
+              ctx.moveTo(rx - 2, ry); ctx.lineTo(rx - 4, ry - spH)
+              ctx.moveTo(rx + 2, ry); ctx.lineTo(rx + 4, ry - spH)
+              ctx.stroke()
+            }
+          }
+
+          // Low wind-driven rain mist skimming across the wet asphalt during heavy typhoon
+          if (storm > 0.45) {
+            const sprayA = (storm - 0.45) * 0.24
+            for (const sp of GROUND_SPRAY) {
+              const sx = (((sp.x + t * sp.speed * (0.6 + wind)) % 1.3) - 0.15) * W
+              const sg = ctx.createRadialGradient(sx, groundY - 4, 2, sx, groundY - 4, sp.rx * W)
+              sg.addColorStop(0, `rgba(182, 198, 212, ${sprayA})`)
+              sg.addColorStop(1, 'rgba(182, 198, 212, 0)')
+              ctx.fillStyle = sg
+              ctx.beginPath()
+              ctx.ellipse(sx, groundY - 4, sp.rx * W, sp.ry * H, 0, 0, Math.PI * 2)
+              ctx.fill()
+            }
+          }
+
+          // 6. FAR RAIN LAYER
+          const rainSlope = (0.12 + wind * 0.42) * (1 - eyeFreeze)
+          ctx.save()
+          for (let i = 0; i < RAIN.length; i++) {
+            const r = RAIN[i]
+            if (r.depth > 0.52) continue
+            const sp = r.speed * (0.55 + storm * 1.25) * (1 - eyeFreeze * 0.94)
+            const ry = ((r.y + t * sp) % 1.1) - 0.05
+            const rx = ((r.x + t * sp * rainSlope * 0.9) % 1.16) - 0.08
+            const x1 = rx * W
+            const y1 = ry * groundY * 1.06
+            const len = r.len * H * (0.65 + storm * 0.72) * (1 - eyeFreeze * 0.76)
+            ctx.strokeStyle = `rgba(196, 212, 226, ${0.08 + storm * 0.16})`
+            ctx.lineWidth = 0.95
+            ctx.beginPath()
+            ctx.moveTo(x1, y1)
+            ctx.lineTo(x1 + len * rainSlope, y1 + len)
+            ctx.stroke()
+          }
+          ctx.restore()
+
+          // =========================================================================
+          // 7. CINEMATIC STORY SCENES (2-Bone IK Acting)
+          // =========================================================================
+
+          // --- SCENE 1: INTRO (0:00 - 0:26) — Seamless lead-in directly into Verse 1A holding hands ---
+          if (t < 26) {
+            const walkIn = smooth(0, 14.5, t)
+            const stopBlend = smooth(13, 15.5, t)
+            const u = H * 0.215 * 1.03
+            const endHeroX = W * 0.47 - u * 0.245
+            const heroX = lerp(W * 0.22, endHeroX, easeOutCubic(walkIn))
+            const lookUp = smooth(16.5, 21.0, t) * (1 - smooth(21.5, 24.0, t))
+            const partnerWalk = smooth(21.2, 25.4, t)
+            const partnerStop = smooth(24.8, 25.6, t)
+            const reachHand = smooth(24.9, 26.0, t)
+            const partnerEndX = W * 0.47 + u * 0.245
+            const partnerX = lerp(W * 0.9, partnerEndX, easeOutCubic(partnerWalk))
+            const claspX = W * 0.47
+            const claspY = groundY - u * 0.55
+
+            drawStickman({
+              x: heroX,
+              y: groundY,
+              scale: 1.03,
+              facing: 1,
+              lean: lerp(0.1, 0.04 - lookUp * 0.08, stopBlend),
+              spineCurve: lerp(0.08, 0.04 - lookUp * 0.14, stopBlend),
+              headTilt: lerp(0.14, 0.06 - lookUp * 0.28, stopBlend),
+              walkPhase: stopBlend < 0.98 ? t * 4.4 : null,
+              walkAmp: 1 - stopBlend,
+              lFootTarget: stopBlend >= 0.98 ? { x: heroX + u * 0.1, y: groundY } : null,
+              rFootTarget: stopBlend >= 0.98 ? { x: heroX - u * 0.12, y: groundY } : null,
+              lHandTarget: reachHand > 0.02
+                ? { x: lerp(heroX + u * 0.08, claspX, reachHand), y: lerp(groundY - u * 0.42, claspY, reachHand), bend: 1 }
+                : null,
+              lArm: stopBlend >= 0.98 ? [0.12, 0.12] : undefined,
+              rArm: stopBlend >= 0.98 ? [-0.14, 0.14] : undefined,
+              groundY,
+              time: t,
+            })
+
+            // Partner walks smoothly into frame during the last 4.8s of Intro so Scene 2 begins with ZERO cut!
+            if (t >= 21.0) {
+              drawStickman({
+                x: partnerX,
+                y: groundY,
+                scale: 1.03 * 0.94,
+                facing: -1,
+                lean: lerp(0.1, 0.04, partnerStop),
+                spineCurve: 0.05,
+                headTilt: 0.05,
+                walkPhase: partnerStop < 0.98 ? t * 5.2 : null,
+                walkAmp: 1 - partnerStop,
+                lFootTarget: partnerStop >= 0.98 ? { x: partnerX - u * 0.09, y: groundY } : null,
+                rFootTarget: partnerStop >= 0.98 ? { x: partnerX + u * 0.11, y: groundY } : null,
+                lHandTarget: reachHand > 0.02
+                  ? { x: lerp(partnerX - u * 0.08, claspX, reachHand), y: lerp(groundY - u * 0.42, claspY, reachHand), bend: -1 }
+                  : null,
+                lArm: partnerStop >= 0.98 ? [0.12, 0.12] : undefined,
+                rArm: partnerStop >= 0.98 ? [-0.14, 0.14] : undefined,
+                ink: '#141921',
+                rim: 'rgba(242, 228, 210, 0.58)',
+                alpha: smooth(21.0, 22.0, t) * 0.98,
+                groundY,
+                time: t,
+              })
+            }
+
+            const titleA = smooth(2.0, 4.5, t) * (1 - smooth(18.0, 22.5, t))
+            if (titleA > 0.01) {
+              ctx.save()
+              // Embed: draw the title in screen space, centred and sized to the visible width, so a cropped
+              // portrait screen never cuts it off.
+              if (EMBED) ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+              const titleW = EMBED ? VW : W
+              ctx.globalAlpha = titleA
+              ctx.textAlign = 'center'
+              ctx.font = `700 ${Math.round(clamp(titleW * (EMBED ? 0.075 : 0.044), 24, 54))}px Georgia, 'Times New Roman', serif`
+              ctx.fillStyle = '#edf2f7'
+              ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
+              ctx.shadowBlur = 16
+              ctx.fillText('AKO ANG BAGYO', W * 0.5, H * 0.27)
+              ctx.font = `500 ${Math.round(clamp(titleW * 0.013, 11, 15))}px -apple-system, BlinkMacSystemFont, sans-serif`
+              ctx.fillStyle = '#b4c2d0'
+              ctx.fillText('S H E A N', W * 0.5, H * 0.27 + 28)
+              ctx.restore()
+            }
+          }
+
+          // --- SCENE 2: VERSE 1A (0:26 - 0:37.5) — True IK Holding Hands -> Real Hug -> Biglang Merong Iba ---
+          else if (t < 37.5) {
+            const s = t - 26 // 0 .. 11.5s
+            const hugIn = smooth(1.6, 3.0, s)
+            const pullAway = smooth(4.6, 5.8, s)
+            const walkToOther = smooth(5.7, 8.5, s)
+            const otherHug = smooth(8.4, 9.7, s)
+            const heroStepBack = smooth(7.2, 10.6, s)
+
+            // Warm emotional light shifts from our stickman+her -> over to her+new guy
+            const oldWarmth = (1 - pullAway) * 0.24
+            if (oldWarmth > 0.01) {
+              const wg = ctx.createRadialGradient(W * 0.47, groundY - H * 0.14, 6, W * 0.47, groundY - H * 0.14, W * 0.15)
+              wg.addColorStop(0, `rgba(244, 206, 148, ${oldWarmth})`)
+              wg.addColorStop(1, 'rgba(244, 206, 148, 0)')
+              ctx.fillStyle = wg
+              ctx.fillRect(W * 0.28, groundY - H * 0.34, W * 0.38, H * 0.38)
+            }
+            const newWarmth = otherHug * 0.24
+            if (newWarmth > 0.01) {
+              const ng = ctx.createRadialGradient(W * 0.72, groundY - H * 0.14, 6, W * 0.72, groundY - H * 0.14, W * 0.15)
+              ng.addColorStop(0, `rgba(244, 206, 148, ${newWarmth})`)
+              ng.addColorStop(1, 'rgba(244, 206, 148, 0)')
+              ctx.fillStyle = ng
+              ctx.fillRect(W * 0.54, groundY - H * 0.34, W * 0.38, H * 0.38)
+            }
+
+            // PHASE 1 (0 - 4.7s): Exact IK Holding Hands -> Smoothly wraps into a warm realistic Hug!
+            if (s < 4.75) {
+              drawCoupleInteraction(W * 0.47, groundY, 1.03, hugIn, {
+                inkA: '#0b0e12',
+                inkB: '#141921',
+                rimA: 'rgba(222, 234, 245, 0.56)',
+                rimB: 'rgba(242, 228, 210, 0.58)',
+                alpha: 0.98,
+                reflection: true,
+                time: t,
+              })
+
+              // Third stickman begins walking in from the far right at s=3.6s
+              if (s > 3.5) {
+                const thirdWalkIn = smooth(3.5, 6.2, s)
+                const thirdX = lerp(W * 0.94, W * 0.745, easeOutCubic(thirdWalkIn))
+                drawStickman({
+                  x: thirdX,
+                  y: groundY,
+                  scale: 0.99,
+                  facing: -1,
+                  lean: 0.09,
+                  walkPhase: t * 6.0,
+                  walkAmp: 0.9,
+                  ink: '#171b22',
+                  rim: 'rgba(242, 224, 192, 0.52)',
+                  alpha: smooth(3.5, 4.3, s) * 0.94,
+                  groundY,
+                  time: t,
+                })
+              }
+            }
+
+            // PHASE 2 (4.75 - 8.5s): She lets go, steps away, and walks straight to the new guy!
+            else if (s < 8.55) {
+              const u = H * 0.215 * 1.03
+              const heroX = W * 0.455 - heroStepBack * W * 0.045
+              const partnerX = lerp(W * 0.495, W * 0.7, easeInOut(walkToOther))
+              const thirdWalkIn = smooth(3.5, 6.2, s)
+              const thirdX = lerp(W * 0.94, W * 0.745, easeOutCubic(thirdWalkIn))
+              const thirdStopping = smooth(5.7, 6.2, s)
+
+              // Third guy arrives & opens arms waiting for her
+              drawStickman({
+                x: thirdX,
+                y: groundY,
+                scale: 0.99,
+                facing: -1,
+                lean: lerp(0.09, 0.05, thirdStopping),
+                walkPhase: thirdStopping < 0.98 ? t * 6.0 : null,
+                walkAmp: 1 - thirdStopping,
+                lFootTarget: thirdStopping >= 0.98 ? { x: thirdX - u * 0.09, y: groundY } : null,
+                rFootTarget: thirdStopping >= 0.98 ? { x: thirdX + u * 0.11, y: groundY } : null,
+                lArm: thirdStopping >= 0.98 ? [0.75, -0.25] : undefined,
+                rArm: thirdStopping >= 0.98 ? [0.42, -0.2] : undefined,
+                ink: '#171b22',
+                rim: 'rgba(242, 224, 192, 0.52)',
+                alpha: 0.95,
+                groundY,
+                time: t,
+              })
+
+              // Partner pulls away & walks to the new guy with grounded IK footsteps
+              drawStickman({
+                x: partnerX,
+                y: groundY,
+                scale: 0.97,
+                facing: 1,
+                lean: 0.11,
+                walkPhase: t * 6.8,
+                walkAmp: Math.sin(clamp(walkToOther, 0.1, 0.95) * Math.PI),
+                ink: '#141921',
+                rim: 'rgba(242, 228, 210, 0.56)',
+                alpha: 0.96,
+                groundY,
+                time: t,
+              })
+
+              // Our stickman left shocked, reaching out toward her as she walks away
+              drawStickman({
+                x: heroX,
+                y: groundY,
+                scale: 1.03,
+                facing: 1,
+                lean: 0.12,
+                spineCurve: 0.12,
+                headTilt: 0.06,
+                lHandTarget: { x: heroX + u * 0.42, y: groundY - u * 0.62, bend: 1 },
+                rArm: [-0.12, 0.18],
+                lFootTarget: { x: heroX + u * 0.12, y: groundY },
+                rFootTarget: { x: heroX - u * 0.14, y: groundY },
+                groundY,
+                time: t,
+              })
+            }
+
+            // PHASE 3 (8.55 - 11.5s): She holds hands & hugs the new guy right in front of our heartbroken stickman!
+            else {
+              const u = H * 0.215 * 1.03
+              const heroX = W * 0.455 - heroStepBack * W * 0.045
+              const dropArm = smooth(8.55, 11.0, s)
+
+              drawCoupleInteraction(W * 0.722, groundY, 0.99, otherHug, {
+                inkA: '#141921',
+                inkB: '#171b22',
+                rimA: 'rgba(242, 228, 210, 0.56)',
+                rimB: 'rgba(242, 224, 192, 0.52)',
+                alpha: 0.96,
+                reflection: true,
+                time: t,
+              })
+
+              drawStickman({
+                x: heroX,
+                y: groundY,
+                scale: 1.03,
+                facing: 1,
+                lean: lerp(0.12, 0.08, dropArm),
+                spineCurve: lerp(0.12, 0.3, dropArm),
+                headTilt: lerp(0.06, 0.36, dropArm),
+                crouch: dropArm * 0.08,
+                lHandTarget: dropArm < 0.85
+                  ? { x: lerp(heroX + u * 0.42, heroX + u * 0.12, dropArm), y: lerp(groundY - u * 0.62, groundY - u * 0.34, dropArm), bend: 1 }
+                  : null,
+                lArm: [0.16, 0.16],
+                rArm: [-0.14, 0.16],
+                lFootTarget: { x: heroX + u * 0.11, y: groundY },
+                rFootTarget: { x: heroX - u * 0.13, y: groundY },
+                groundY,
+                time: t,
+              })
+            }
+          }
+
+          // --- SCENE 3: VERSE 1B (0:37.5 - 0:50.5) — Seamless continuation from Scene 2 into kneeling crying ---
+          else if (t < 50.5) {
+            const local = (t - 37.5) / 13
+            const drop = easeInOut(clamp(local / 0.36, 0, 1))
+            const sob = Math.sin(t * 10.5) * 0.022 * drop
+            const hx = lerp(W * 0.41, W * 0.5, smooth(0, 0.3, local))
+            const hScale = lerp(1.03, 1.08, smooth(0, 0.25, local))
+            const u = H * 0.215 * hScale
+
+            // Couple on right softly fades away into dark rain so there's zero abrupt pop!
+            const coupleFade = 1 - smooth(0, 0.16, local)
+            if (coupleFade > 0.01) {
+              drawCoupleInteraction(W * 0.722, groundY, 0.99, 1, {
+                inkA: '#141921',
+                inkB: '#171b22',
+                rimA: 'rgba(242, 228, 210, 0.56)',
+                rimB: 'rgba(242, 224, 192, 0.52)',
+                alpha: 0.96 * coupleFade,
+                reflection: true,
+                time: t,
+              })
+            }
+
+            ctx.save()
+            for (let i = 0; i < 4; i++) {
+              const rp = (t * 0.8 + i / 4) % 1
+              ctx.strokeStyle = `rgba(210, 226, 240, ${(1 - rp) * 0.45 * drop})`
+              ctx.lineWidth = 1.4
+              ctx.beginPath()
+              ctx.ellipse(hx, groundY + 5, 10 + rp * 76, 3.2 + rp * 16, 0, 0, Math.PI * 2)
+              ctx.stroke()
+            }
+            ctx.restore()
+
+            const m = computeBodyMetrics(hx, groundY, hScale, 1, lerp(0.08, 0.46, drop) + sob, lerp(0.3, 0.58, drop), lerp(0.36, 0.5, drop) + sob, lerp(0.08, 0.84, drop))
+
+            drawStickman({
+              x: hx,
+              y: groundY,
+              scale: hScale,
+              facing: 1,
+              lean: lerp(0.08, 0.46, drop) + sob,
+              spineCurve: lerp(0.3, 0.58, drop),
+              headTilt: lerp(0.36, 0.5, drop) + sob,
+              crouch: lerp(0.08, 0.84, drop),
+              lHandTarget: { x: lerp(hx + u * 0.14, m.headX + u * 0.06, drop), y: lerp(groundY - u * 0.36, m.headY + u * 0.06, drop), bend: 1 },
+              rHandTarget: { x: lerp(hx - u * 0.1, hx + u * 0.22, drop), y: lerp(groundY - u * 0.38, groundY - 2, drop), bend: 1 },
+              lLeg: [lerp(0.16, 0.72, drop), lerp(-0.06, -1.25, drop)],
+              rLeg: [lerp(-0.16, -0.38, drop), lerp(-0.06, -1.02, drop)],
+              tears: drop,
+              groundY,
+              time: t,
+            })
+          }
+
+          // --- SCENE 4: PRE-CHORUS 1 (0:50.5 - 0:59.5) — Smooth rise & seamless glide into Chorus 1 ---
+          else if (t < 59.5) {
+            const local = (t - 50.5) / 9
+            const stand = smooth(0.05, 0.48, local)
+            const morph = smooth(0.28, 0.96, local)
+            const tx = lerp(W * 0.5, W * 0.3, smooth(0.72, 1.0, local))
+
+            drawRealisticTornado(tx, groundY, {
+              strength: morph * 0.94,
+              tilt: lerp(0.05, 0.11, smooth(0.7, 1.0, local)),
+              time: t,
+              flashAlpha,
+              includeStickman: morph > 0.48,
+              walking: local > 0.74,
+              facing: 1,
+            })
+            drawWindAndLeaves(morph * 0.92, t, 0)
+
+            // House fades smoothly out of the storm mist right as Chorus 1 starts (zero pop!)
+            const houseIn = smooth(0.78, 1.0, local)
+            if (houseIn > 0.01) {
+              drawHouse(W * 0.74, groundY, 1.0, {
+                yeroBlow: 0,
+                wallBreak: 0,
+                rattle: 0.15 * houseIn,
+                alpha: houseIn,
+                time: t,
+                showCouple: true,
+              })
+            }
+
+            const preMorphAlpha = 1 - smooth(0.45, 0.7, local)
+            if (preMorphAlpha > 0.01) {
+              drawStickman({
+                x: W * 0.5,
+                y: groundY,
+                scale: lerp(1.08, 0.88, morph),
+                facing: 1,
+                lean: lerp(0.46, 0.14, stand),
+                spineCurve: lerp(0.58, 0.12, stand),
+                headTilt: lerp(0.5, 0.1, stand),
+                crouch: (1 - stand) * 0.84 + morph * 0.06,
+                lArm: [lerp(0.78, 0.24, stand), lerp(-0.68, 0.22, stand)],
+                rArm: [lerp(0.52, -0.22, stand), lerp(-0.48, 0.2, stand)],
+                lLeg: [lerp(0.72, 0.24, stand), lerp(-1.25, -0.08, stand)],
+                rLeg: [lerp(-0.38, -0.24, stand), lerp(-1.02, -0.08, stand)],
+                alpha: preMorphAlpha,
+                eyeAlert: morph,
+                groundY,
+                time: t,
+              })
+            }
+          }
+
+          // --- SCENE 5: CHORUS 1 (0:59.5 - 1:29) — Tornado sweeps in, then smoothly fades into Verse 2! ---
+          else if (t < 89) {
+            const yeroBlow = Math.max(0, t - 77.0)
+            const rattle = smooth(60, 76, t) * 0.86
+            const advance = smooth(59.5, 83, t)
+            const calmOut = smooth(85.2, 88.8, t)
+            const tornadoX = lerp(lerp(W * 0.3, W * 0.62, advance), W * 0.48, calmOut)
+
+            drawRealisticTornado(tornadoX, groundY, {
+              strength: 0.94 * (1 - calmOut),
+              tilt: 0.11,
+              time: t,
+              flashAlpha,
+              includeStickman: calmOut < 0.75,
+              walking: advance < 0.95 && calmOut < 0.1,
+              facing: 1,
+            })
+            drawWindAndLeaves(0.95 * (1 - calmOut * 0.7), t, 0)
+
+            // House fades gently back into the misty rain as the storm subsides at 1:25-1:29
+            const houseAlpha = 1 - smooth(85.2, 88.6, t)
+            if (houseAlpha > 0.01) {
+              drawHouse(W * 0.74, groundY, 1.0, {
+                yeroBlow,
+                wallBreak: 0,
+                rattle: rattle * houseAlpha,
+                alpha: houseAlpha,
+                time: t,
+                showCouple: true,
+              })
+            }
+
+            // Smoothly reveal the lone standing stickman at W * 0.48 so Verse 2 starts with ZERO cut!
+            if (calmOut > 0.45) {
+              const reveal = smooth(0.45, 0.95, calmOut)
+              const sc = lerp(0.88, 1.06, reveal)
+              const u = H * 0.215 * sc
+              drawStickman({
+                x: W * 0.48,
+                y: groundY,
+                scale: sc,
+                facing: 1,
+                lean: lerp(0.14, 0.03, reveal),
+                spineCurve: lerp(0.12, 0.04, reveal),
+                headTilt: lerp(0.1, 0.06, reveal),
+                lArm: [0.06, 0.08],
+                rArm: [-0.06, 0.08],
+                lFootTarget: { x: W * 0.48 + u * 0.1, y: groundY },
+                rFootTarget: { x: W * 0.48 - u * 0.12, y: groundY },
+                alpha: reveal,
+                groundY,
+                time: t,
+              })
+            }
+          }
+
+          // --- SCENE 6: VERSE 2 (1:29 - 1:55.5) — Stands straight & still -> smoothly reaches behind hip -> pulls hidden photo -> Thought Clouds ---
+          else if (t < 115.5) {
+            const local = t - 89 // 0 .. 26.5s
+            // Step 1 (0.0 - 1.2s): stands completely straight, arms relaxed straight down!
+            // Step 2 (1.2 - 2.5s): smoothly reaches hand down & behind lower hip (natural back-pocket reach)
+            // Step 3 (2.5 - 4.7s): pulls hidden photo smoothly out to the front!
+            const reachBack = easeInOut(clamp((local - 1.2) / 1.3, 0, 1))
+            const pullOut = easeInOut(clamp((local - 2.5) / 2.2, 0, 1))
+            const secondHand = smooth(3.9, 5.1, local)
+            const dropPhoto = smooth(7.4, 11.0, local)
+            const sadMode = smooth(11.5, 14.5, local)
+            const bubble1In = smooth(13.0, 15.5, local)
+            const bubble2In = smooth(16.2, 18.8, local)
+            const popBubbles = smooth(24.2, 25.8, local)
+            const reachUp = smooth(17.8, 21.5, local) * (1 - popBubbles)
+            const holdTremble = pullOut > 0.9 && dropPhoto < 0.1 ? Math.sin(t * 10) * 0.015 : 0
+
+            const heroX = lerp(W * 0.48, W * 0.5, smooth(24.2, 26.5, local))
+            const u = H * 0.215 * 1.06
+
+            // Smooth 4-stage natural IK hand trajectory (ZERO weird bent arm at start!)
+            const idleHandX = heroX + u * 0.06
+            const idleHandY = groundY - u * 0.44
+            const pocketHandX = heroX - u * 0.09 // natural lower hip / back pocket reach!
+            const pocketHandY = groundY - u * 0.49
+            const frontHandX = heroX + u * 0.27
+            const frontHandY = groundY - u * 0.67
+            const sadHandX = lerp(heroX + u * 0.12, heroX + u * 0.34, reachUp)
+            const sadHandY = lerp(groundY - u * 0.4, groundY - u * 0.88, reachUp)
+
+            const phase1X = lerp(idleHandX, pocketHandX, reachBack)
+            const phase1Y = lerp(idleHandY, pocketHandY, reachBack)
+            const phase2X = lerp(phase1X, frontHandX, pullOut)
+            const phase2Y = lerp(phase1Y, frontHandY, pullOut)
+
+            const lHand = reachBack > 0.01 || sadMode > 0.01
+              ? {
+                  x: lerp(phase2X, sadHandX, sadMode) + holdTremble * 24,
+                  y: lerp(phase2Y, sadHandY, sadMode),
+                  bend: 1,
+                }
+              : null
+
+            const rHand = secondHand > 0.02 && sadMode < 0.9
+              ? {
+                  x: lerp(heroX - u * 0.06, frontHandX - u * 0.04, secondHand * (1 - dropPhoto) * (1 - sadMode)),
+                  y: lerp(groundY - u * 0.44, frontHandY + u * 0.04, secondHand * (1 - dropPhoto) * (1 - sadMode)),
+                  bend: 1,
+                }
+              : null
+
+            const rig = drawStickman({
+              x: heroX,
+              y: groundY,
+              scale: lerp(1.06, 0.88, smooth(24.5, 26.5, local)),
+              facing: 1,
+              lean: lerp(lerp(0.03, 0.14, pullOut), 0.18 - reachUp * 0.1, sadMode),
+              spineCurve: lerp(lerp(0.04, 0.18, pullOut), 0.32 - reachUp * 0.16, sadMode),
+              headTilt: lerp(lerp(0.06, 0.28, pullOut), -0.22 * bubble1In + 0.18 * popBubbles, sadMode),
+              crouch: sadMode * 0.16 * (1 - popBubbles * 0.5),
+              lHandTarget: lHand,
+              rHandTarget: rHand,
+              lArm: [0.06, 0.08],
+              rArm: [-0.06, 0.08],
+              lFootTarget: { x: heroX + u * 0.1, y: groundY },
+              rFootTarget: { x: heroX - u * 0.12, y: groundY },
+              tears: sadMode * 0.9 * (1 - popBubbles * 0.5),
+              eyeAlert: popBubbles,
+              groundY,
+              time: t,
+            })
+
+            // Photo smoothly emerges ONLY as hand pulls it forward from behind hip!
+            const photoIn = smooth(2.55, 3.4, local)
+            const photoOut = 1 - smooth(11.5, 13.5, local)
+            if (local >= 2.55 && local < 13.5) {
+              const handX = rig.la.ex + lerp(-4, 12, pullOut)
+              const handY = rig.la.ey - lerp(0, 4, pullOut)
+              const px = lerp(handX, W * 0.56, dropPhoto)
+              const py = lerp(handY, groundY - 4, dropPhoto * dropPhoto)
+              const rot = lerp(lerp(-0.4, -0.08, pullOut), 0.92, dropPhoto)
+              drawPhoto(px, py, rot, photoIn * photoOut)
+            }
+
+            // Soft atmospheric thought-wisp puffs rising from his head
+            if (bubble1In > 0.02 && popBubbles < 0.85) {
+              const trailA = bubble1In * (1 - popBubbles) * 0.58
+              const dots = [
+                { x: heroX + W * 0.036, y: rig.headY - H * 0.048, r: 4.5 },
+                { x: heroX + W * 0.072, y: rig.headY - H * 0.098, r: 8.0 },
+                { x: heroX - W * 0.04, y: rig.headY - H * 0.052, r: 4.5 },
+                { x: heroX - W * 0.078, y: rig.headY - H * 0.105, r: 8.5 },
+              ]
+              ctx.save()
+              for (let i = 0; i < dots.length; i++) {
+                if (i >= 2 && bubble2In < 0.05) continue
+                const d = dots[i]
+                const dy = d.y + Math.sin(t * 2.0 + i) * 2
+                const dg = ctx.createRadialGradient(d.x, dy, 1, d.x, dy, d.r * 1.4)
+                dg.addColorStop(0, `rgba(244, 214, 174, ${trailA})`)
+                dg.addColorStop(0.7, `rgba(196, 206, 218, ${trailA * 0.45})`)
+                dg.addColorStop(1, 'rgba(196, 206, 218, 0)')
+                ctx.fillStyle = dg
+                ctx.beginPath()
+                ctx.arc(d.x, dy, d.r * 1.4, 0, Math.PI * 2)
+                ctx.fill()
+              }
+              ctx.restore()
+            }
+
+            if (bubble1In > 0.01) {
+              const rx1 = clamp(W * 0.115, 92, 148)
+              const ry1 = rx1 * 0.72
+              drawCinematicThoughtCloud(W * 0.66, H * 0.34, rx1, ry1, 'hold', bubble1In * 0.96, popBubbles, t)
+            }
+
+            if (bubble2In > 0.01) {
+              const rx2 = clamp(W * 0.118, 96, 152)
+              const ry2 = rx2 * 0.72
+              drawCinematicThoughtCloud(W * 0.3, H * 0.32, rx2, ry2, 'hug', bubble2In * 0.96, popBubbles, t)
+            }
+          }
+
+          // --- SCENE 7: PRE-CHORUS 2 (1:55.5 - 2:05.5) — Tornado builds smoothly from 0 -> 1.06 & glides to Chorus 2 start ---
+          else if (t < 125.5) {
+            const local = (t - 115.5) / 10
+            const build = smooth(0.0, 0.85, local)
+            const tx = lerp(W * 0.5, W * 0.3, smooth(0.72, 1.0, local))
+
+            drawRealisticTornado(tx, groundY, {
+              strength: build * 1.06,
+              tilt: lerp(0.05, 0.13, smooth(0.7, 1.0, local)),
+              time: t,
+              flashAlpha,
+              includeStickman: build > 0.22,
+              walking: local > 0.74,
+              facing: 1,
+            })
+            drawWindAndLeaves(0.45 + build * 0.7, t, 0)
+
+            // Keep stickman visible during the first 25% before tornado core takes over (zero flicker!)
+            if (build <= 0.35) {
+              const fade = 1 - smooth(0.18, 0.35, build)
+              const u = H * 0.215 * 0.88
+              drawStickman({
+                x: W * 0.5,
+                y: groundY,
+                scale: 0.88,
+                facing: 1,
+                lean: 0.14,
+                spineCurve: 0.12,
+                headTilt: 0.1,
+                lArm: [0.22, 0.2],
+                rArm: [-0.2, 0.18],
+                lFootTarget: { x: W * 0.5 + u * 0.12, y: groundY },
+                rFootTarget: { x: W * 0.5 - u * 0.12, y: groundY },
+                alpha: fade,
+                eyeAlert: 1,
+                groundY,
+                time: t,
+              })
+            }
+
+            const houseIn = smooth(0.78, 1.0, local)
+            if (houseIn > 0.01) {
+              drawHouse(W * 0.74, groundY, 1.02, {
+                yeroBlow: 0,
+                wallBreak: 0,
+                rattle: 0.45 * houseIn,
+                alpha: houseIn,
+                time: t,
+                showCouple: true,
+              })
+            }
+          }
+
+          // --- SCENE 8: CHORUS 2 (2:05.5 - 2:56) — Monster Tornado Smashes House & Blows Couple Away ---
+          else if (t < 176) {
+            const yeroBlow = Math.max(0, t - 142.6)
+            const wallBreak = Math.max(0, t - 165.6)
+            const rattle = 0.72 + smooth(150, 165.5, t) * 0.28
+            const sweep = smooth(125.5, 166.2, t)
+            const tornadoX = lerp(W * 0.3, W * 0.72, sweep)
+            const calmStart = smooth(173.5, 176.0, t)
+
+            drawRealisticTornado(tornadoX, groundY, {
+              strength: lerp(1.06, 0.65, calmStart),
+              tilt: 0.13,
+              time: t,
+              flashAlpha,
+              includeStickman: true,
+              walking: sweep < 0.97,
+              facing: 1,
+            })
+            drawWindAndLeaves(1.18 * (1 - calmStart * 0.4), t, 0)
+
+            drawHouse(W * 0.74, groundY, 1.02, {
+              yeroBlow,
+              wallBreak,
+              rattle,
+              alpha: 1 - calmStart * 0.5,
+              time: t,
+              showCouple: true,
+            })
+
+            if (t >= 165.4 && t <= 166.9) {
+              const a = clamp(1 - (t - 165.4) / 1.5, 0, 1)
+              drawLightning(W * 0.76, -H * 0.05, W * 0.73, groundY - H * 0.14, a, Math.floor(t * 32), 3.4)
+            }
+          }
+
+          // --- SCENE 9: EYE OF THE STORM (2:56 - 3:06) — Seamless walk from W*0.72 back to center W*0.42! ---
+          else if (t < 186) {
+            const local = (t - 176) / 10
+            const calm = easeInOut(clamp(local / 0.85, 0, 1))
+
+            drawRealisticTornado(W * 0.72, groundY, {
+              strength: (1 - smooth(0, 0.45, local)) * 0.65,
+              tilt: 0.12,
+              time: t,
+              flashAlpha,
+            })
+
+            ctx.save()
+            for (let i = 0; i < 42; i++) {
+              const rx = (((i * 0.173) % 0.92) + 0.04) * W
+              const ry = (((i * 0.291) % 0.66) + 0.08) * H - Math.sin(t * 1.4 + i) * 8
+              ctx.fillStyle = `rgba(214, 228, 240, ${0.32 + 0.25 * Math.sin(t * 2 + i)})`
+              ctx.beginPath()
+              ctx.arc(rx, ry, 1.8 + (i % 2.5), 0, Math.PI * 2)
+              ctx.fill()
+            }
+            ctx.restore()
+
+            const heroX = lerp(W * 0.72, W * 0.42, calm)
+            const sc = lerp(0.86, 1.06, smooth(0, 0.55, local))
+            const u = H * 0.215 * sc
+            const walkingBack = local > 0.08 && local < 0.85
+            drawStickman({
+              x: heroX,
+              y: groundY,
+              scale: sc,
+              facing: walkingBack ? -1 : 1,
+              lean: walkingBack ? 0.09 : 0.08,
+              spineCurve: 0.12 * calm,
+              headTilt: 0.12 * calm,
+              walkPhase: walkingBack ? t * 4.2 : null,
+              walkAmp: walkingBack ? Math.sin(clamp((local - 0.08) / 0.77, 0, 1) * Math.PI) : 0,
+              lFootTarget: !walkingBack ? { x: heroX + u * 0.11, y: groundY } : null,
+              rFootTarget: !walkingBack ? { x: heroX - u * 0.13, y: groundY } : null,
+              lArm: [0.16, 0.14],
+              rArm: [-0.16, 0.14],
+              eyeAlert: 1 - smooth(0, 0.5, local),
+              groundY,
+              time: t,
+            })
+          }
+
+          // --- SCENE 10: BRIDGE (3:06 - 3:53.5) — People approach & walk away -> Alone under streetlight ---
+          else if (t < 233.5) {
+            const local = t - 186
+
+            if (local < 22) {
+              const cyc = (local % 7.3) / 7.3
+              const approach = smooth(0.0, 0.38, cyc)
+              const walkAway = smooth(0.5, 0.96, cyc)
+              const isPaused = cyc >= 0.38 && cyc <= 0.5
+              const otherX = lerp(W * 0.74, W * 0.56, approach) + walkAway * W * 0.3
+              const otherA = smooth(0.0, 0.14, cyc) * (1 - smooth(0.78, 0.98, cyc))
+              const u = H * 0.215 * 1.06
+
+              const reachOut = smooth(0.18, 0.42, cyc) * (1 - smooth(0.62, 0.9, cyc))
+              drawStickman({
+                x: W * 0.42,
+                y: groundY,
+                scale: 1.06,
+                facing: 1,
+                lean: 0.08 + reachOut * 0.08,
+                spineCurve: 0.12 + walkAway * 0.24,
+                headTilt: lerp(0.08, 0.34, walkAway),
+                lHandTarget: { x: lerp(W * 0.42 + u * 0.1, W * 0.42 + u * 0.4, reachOut), y: lerp(groundY - u * 0.36, groundY - u * 0.62, reachOut), bend: 1 },
+                rArm: [-0.18, 0.15],
+                lFootTarget: { x: W * 0.42 + u * 0.11, y: groundY },
+                rFootTarget: { x: W * 0.42 - u * 0.13, y: groundY },
+                groundY,
+                time: t,
+              })
+
+              const otherMoving = isPaused ? 0 : walkAway > 0.01 ? 0.9 : 0.72
+              drawStickman({
+                x: otherX,
+                y: groundY,
+                scale: 1.02,
+                facing: walkAway > 0.03 ? 1 : -1,
+                lean: isPaused ? 0.04 : 0.1,
+                spineCurve: 0.06,
+                headTilt: walkAway > 0.03 ? 0.12 : 0.05,
+                walkPhase: otherMoving > 0.05 ? t * (walkAway > 0.01 ? 6.0 : 5.0) : null,
+                walkAmp: otherMoving,
+                lFootTarget: isPaused ? { x: otherX - u * 0.08, y: groundY } : null,
+                rFootTarget: isPaused ? { x: otherX + u * 0.1, y: groundY } : null,
+                lArm: isPaused ? [0.16, 0.14] : undefined,
+                rArm: isPaused ? [-0.14, 0.14] : undefined,
+                ink: '#171c24',
+                rim: 'rgba(218, 228, 238, 0.46)',
+                alpha: otherA * 0.9,
+                groundY,
+                time: t,
+              })
+            } else if (local < 38.5) {
+              const p = (local - 22) / 16.5
+              const stepIn = smooth(0, 0.2, p)
+              const hx = lerp(W * 0.42, W * 0.5, stepIn)
+              const sc = lerp(1.06, 1.08, stepIn)
+              const u = H * 0.215 * sc
+              const m = computeBodyMetrics(hx, groundY, sc, 1, lerp(0.08, 0.16 + p * 0.12, stepIn), lerp(0.22, 0.24 + p * 0.26, stepIn), lerp(0.32, 0.36, stepIn), p * 0.2)
+              drawStickman({
+                x: hx,
+                y: groundY,
+                scale: sc,
+                facing: 1,
+                lean: lerp(0.08, 0.16 + p * 0.12, stepIn),
+                spineCurve: lerp(0.22, 0.24 + p * 0.26, stepIn),
+                headTilt: lerp(0.32, 0.36, stepIn),
+                crouch: p * 0.2,
+                lHandTarget: { x: lerp(hx + u * 0.12, lerp(m.hipX, m.shoulderX, 0.65) + u * 0.04, smooth(0, 0.16, p)), y: lerp(groundY - u * 0.36, lerp(m.hipY, m.shoulderY, 0.65), smooth(0, 0.16, p)), bend: 1 },
+                rArm: [-0.18, 0.2],
+                lFootTarget: { x: hx + u * 0.11, y: groundY },
+                rFootTarget: { x: hx - u * 0.13, y: groundY },
+                tears: smooth(0, 0.22, p) * 0.85,
+                groundY,
+                time: t,
+              })
+            } else {
+              const p = (local - 38.5) / 9.0
+              const warn = smooth(0.32, 0.92, p)
+              const heroX = lerp(W * 0.5, W * 0.44, warn)
+              const sc = lerp(1.08, 1.05, smooth(0.7, 1.0, p))
+              const u = H * 0.215 * sc
+              drawStickman({
+                x: heroX,
+                y: groundY,
+                scale: sc,
+                facing: 1,
+                lean: lerp(0.28, -0.1, smooth(0, 0.25, p)) * (1 - smooth(0.75, 1.0, p)) + 0.04 * smooth(0.75, 1.0, p),
+                spineCurve: lerp(0.45, 0.04, smooth(0, 0.35, p)),
+                headTilt: lerp(0.36, 0.14, smooth(0, 0.35, p)),
+                crouch: (1 - smooth(0, 0.3, p)) * 0.2,
+                lHandTarget: { x: heroX + lerp(u * 0.12, u * 0.38, warn * (1 - smooth(0.78, 1.0, p))), y: groundY - lerp(u * 0.62, u * 0.68, warn * (1 - smooth(0.78, 1.0, p))), bend: 1 },
+                rHandTarget: warn > 0.05 && p < 0.85 ? { x: heroX + lerp(-u * 0.06, u * 0.28, warn), y: groundY - lerp(u * 0.52, u * 0.62, warn), bend: 1 } : null,
+                rArm: [-0.14, 0.12],
+                lFootTarget: { x: heroX + u * 0.12, y: groundY },
+                rFootTarget: { x: heroX - u * 0.14, y: groundY },
+                eyeAlert: 0.85 * (1 - smooth(0.75, 1.0, p)),
+                groundY,
+                time: t,
+              })
+            }
+          }
+
+          // --- SCENE 11: OUTRO (3:53.5 - 4:33) — Seamless fade-in of distant house & "Kahit pa matunaw ako" ---
+          else {
+            const local = t - 233.5
+            const dissolve = smooth(23.5, 36.5, local)
+            const fadeOut = 1 - smooth(35.8, 39.4, local)
+            const houseIn = smooth(0, 3.2, local)
+
+            drawHouse(W * 0.78, groundY, 0.68, {
+              yeroBlow: Math.max(0, t - 251.3) * 0.52,
+              wallBreak: 0,
+              rattle: 0.14,
+              alpha: 0.56 * houseIn * fadeOut,
+              time: t,
+              showCouple: true,
+            })
+
+            const stickAlpha = clamp(1 - dissolve * 1.18, 0, 1) * fadeOut
+            const heroX = lerp(W * 0.44, W * 0.36, smooth(0, 4.5, local))
+            const u = H * 0.215 * 1.05
+            drawStickman({
+              x: heroX,
+              y: groundY,
+              scale: 1.05,
+              facing: 1,
+              lean: 0.04,
+              spineCurve: -0.08 * dissolve,
+              headTilt: lerp(0.14, -0.22, dissolve),
+              lArm: [0.16, 0.1],
+              rArm: [-0.14, 0.1],
+              lFootTarget: { x: heroX + u * 0.1, y: groundY },
+              rFootTarget: { x: heroX - u * 0.12, y: groundY },
+              alpha: stickAlpha,
+              groundY,
+              time: t,
+            })
+
+            if (dissolve > 0.01) {
+              ctx.save()
+              for (const sp of DISSOLVE_MIST) {
+                const p = clamp((dissolve - sp.delay * 0.48) / 0.62, 0, 1)
+                if (p <= 0) continue
+                const sx = heroX + sp.ox * W + p * sp.vx * W * 1.6
+                const sy = groundY - sp.oy * H + p * sp.vy * H * 2.0
+                const a = Math.sin(p * Math.PI) * fadeOut * 0.78
+                ctx.fillStyle = sp.light > 0.45 ? `rgba(210, 224, 236, ${a})` : `rgba(110, 128, 146, ${a})`
+                ctx.beginPath()
+                ctx.arc(sx, sy, sp.size * (1 - p * 0.4), 0, Math.PI * 2)
+                ctx.fill()
+              }
+              ctx.restore()
+            }
+          }
+
+          // 8. FOREGROUND DRIVING RAIN CURTAINS
+          ctx.save()
+          for (let i = 0; i < RAIN.length; i++) {
+            const r = RAIN[i]
+            if (r.depth <= 0.52) continue
+            const sp = r.speed * (0.85 + storm * 1.55) * (1 - eyeFreeze * 0.94)
+            const ry = ((r.y + t * sp) % 1.12) - 0.06
+            const rx = ((r.x + t * sp * rainSlope) % 1.18) - 0.09
+            const x1 = rx * W
+            const y1 = ry * H
+            const len = r.len * H * (0.85 + storm * 0.95) * (1 - eyeFreeze * 0.78)
+            ctx.strokeStyle = `rgba(218, 230, 240, ${0.14 + storm * 0.25})`
+            ctx.lineWidth = 1.15 + r.depth * 0.65
+            ctx.beginPath()
+            ctx.moveTo(x1, y1)
+            ctx.lineTo(x1 + len * rainSlope, y1 + len)
+            ctx.stroke()
+          }
+          ctx.restore()
+
+          ctx.restore() // end camera transform
+
+          // 9. FOREGROUND OUT-OF-FOCUS SILHOUETTED REEDS (3D cinema lens depth!)
+          ctx.save()
+          ctx.strokeStyle = 'rgba(5, 8, 11, 0.78)'
+          ctx.lineCap = 'round'
+          for (const fg of FG_REEDS) {
+            const gx = fg.x * W
+            const gh = fg.h * H
+            const bend = wind * 28 + Math.sin(t * (4 + wind * 8) + fg.phase) * (5 + wind * 14)
+            ctx.lineWidth = fg.thick
+            ctx.beginPath()
+            ctx.moveTo(gx, H + 4)
+            ctx.quadraticCurveTo(gx + bend * 0.4, H - gh * 0.55, gx + bend, H - gh)
+            ctx.stroke()
+          }
+          ctx.restore()
+
+          // 10. NATURAL LIGHTNING EXPOSURE FLASH
+          if (impactFlash > 0.02) {
+            ctx.fillStyle = `rgba(235, 244, 252, ${impactFlash * 0.24})`
+            ctx.fillRect(0, 0, W, H)
+          }
+
+          // 11. ORGANIC FILM GRAIN + VIGNETTE + SUBTLE CINEMA LETTERBOX BARS
+          ctx.drawImage(grainCanvas, 0, 0, W, H)
+          const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, H * 0.34, W * 0.5, H * 0.5, W * 0.76)
+          vig.addColorStop(0, 'rgba(0,0,0,0)')
+          vig.addColorStop(1, 'rgba(4,7,11,0.58)')
+          ctx.fillStyle = vig
+          ctx.fillRect(0, 0, W, H)
+
+          const barH = Math.round(H * 0.036)
+          ctx.fillStyle = '#05070a'
+          ctx.fillRect(0, 0, W, barH)
+          ctx.fillRect(0, H - barH, W, barH)
+
+          // Update HUD
+          const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : TOTAL_DUR
+          scrubber.max = String(dur)
+          if (!isScrubbing) scrubber.value = String(t)
+          timeLabel.textContent = `${fmtTime(t)} / ${fmtTime(dur)}`
+
+          let curChapter = 0
+          for (let i = CHAPTERS.length - 1; i >= 0; i--) {
+            if (t >= CHAPTERS[i].time) {
+              curChapter = i
+              break
+            }
+          }
+          sceneBadge.textContent = CHAPTERS[curChapter].badge
+          chapterButtons.forEach((btn, idx) => btn.classList.toggle('active', idx === curChapter))
+
+          let currentText = ''
+          for (let i = 0; i < LYRICS.length; i++) {
+            const [s, e, txt] = LYRICS[i]
+            if (t >= s && t <= e) {
+              currentText = txt
+              break
+            }
+          }
+          if (currentText) {
+            if (lyricLine.textContent !== currentText) lyricLine.textContent = currentText
+            lyricLine.classList.remove('empty')
+          } else {
+            lyricLine.classList.add('empty')
+          }
+
+          if (PORTRAIT) drawBackdrop()
+          requestAnimationFrame(render)
+        }
+
+        // Read by render(), so it must exist before the embed early return.
+        let isScrubbing = false
+
+        // Embed mode: the portfolio controls play/pause/volume, so skip this page's transport and autoplay.
+        if (EMBED) {
+          requestAnimationFrame(render)
+          return
+        }
+
+        // Transport controls
+        audio.volume = Number(volSlider.value)
+
+        function updatePlayBtn() {
+          playBtn.textContent = audio.paused ? 'Play' : 'Pause'
+        }
+
+        function togglePlay() {
+          initAnalyserIfSafe()
+          if (audio.paused) {
+            void audio.play().catch(() => {})
+          } else {
+            audio.pause()
+          }
+        }
+
+        playBtn.addEventListener('click', togglePlay)
+        stageWrap.addEventListener('click', togglePlay)
+        stageWrap.addEventListener('dblclick', () => {
+          if (document.fullscreenElement) document.exitFullscreen()
+          else stageWrap.requestFullscreen?.()
+        })
+
+        audio.addEventListener('play', updatePlayBtn)
+        audio.addEventListener('pause', updatePlayBtn)
+
+        scrubber.addEventListener('input', () => {
+          isScrubbing = true
+          const next = Number(scrubber.value)
+          demoClock = next
+          audio.currentTime = next
+        })
+        scrubber.addEventListener('change', () => {
+          isScrubbing = false
+        })
+
+        volSlider.addEventListener('input', () => {
+          audio.volume = Number(volSlider.value)
+        })
+
+        let showLyrics = true
+        lyricsBtn.addEventListener('click', () => {
+          showLyrics = !showLyrics
+          lyricBar.classList.toggle('hidden', !showLyrics)
+          lyricsBtn.textContent = showLyrics ? 'Lyrics: ON' : 'Lyrics: OFF'
+        })
+
+        fsBtn.addEventListener('click', () => {
+          if (document.fullscreenElement) document.exitFullscreen()
+          else stageWrap.requestFullscreen?.()
+        })
+
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'Space' && e.target === document.body) {
+            e.preventDefault()
+            togglePlay()
+          }
+        })
+
+        const detachUnlock = () => {
+          window.removeEventListener('pointerdown', unlock, true)
+          window.removeEventListener('keydown', unlock, true)
+        }
+        const unlock = (e) => {
+          if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('button, input, #stageWrap')) {
+            detachUnlock()
+            return
+          }
+          initAnalyserIfSafe()
+          void audio.play().catch(() => {})
+          detachUnlock()
+        }
+        audio.play().catch(() => {
+          window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
+          window.addEventListener('keydown', unlock, { capture: true, passive: true })
+        })
+
+        requestAnimationFrame(render)
+      })()
+    </script>
+  </body>
+</html>
